@@ -36,11 +36,11 @@ The _robots.gha_ file already includes the robot models we use at Bartlett Schoo
 
 
 ## Coordinate systems
-![Coordinate systems](https://github.com/visose/Robots/blob/master/Documentation/Images/coordinate%20system.png)
 As with Rhino, the plugin uses a right-handed coordinate system. The main coordinate systems are:
 * **World coordinate system:** It's the Rhino document's coordinate system. Cartesian robot targets are defined in this system. They are transformed to the robot coordinate system during post-processing.
 * **Robot coordinate system:** X axis points towards the front of the robot, Z axis vertical to the robot. This is used to position the robot in reference to the world coordinate system. By default robots are place in the world XY plane.
 * **Tool coordinate system:** Used to define the position and orientation of the TCP relative to the flange. Z axis is normal and away from the flange, X axis points downwards.
+![Coordinate systems](https://github.com/visose/Robots/blob/master/Documentation/Images/coordinate%20system.png)
 
 
 ## Units
