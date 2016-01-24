@@ -2,9 +2,11 @@
 
 Grasshopper plugin for programming ABB, KUKA and UR robots for custom applications. Special care is taken to have feature party between all manufacturers and have them behave as similar as possible. The plugin can also be used as a .NET library to create robot programs through scripting inside Rhino (using Python, C# or VB.NET). Advanced functionality is only exposed through scripting.
 
+
 ## Download
 * Get the _robots.gha_ file from the [latest release](https://github.com/visose/Robots/releases).
 * Get the [example files](https://github.com/visose/Robots/tree/master/Documentation/Examples).
+
 
 ## Prerequisites
 * Windows 7 or above
@@ -12,12 +14,14 @@ Grasshopper plugin for programming ABB, KUKA and UR robots for custom applicatio
 * Rhinoceros 3D 5 SR12 64 bit
 * Grasshopper 0.9.0076
 
+
 ## Installation
 * Download the _robots.gha_ file from the [latest release](https://github.com/visose/Robots/releases).
 * Open the folder that contains the downloaded file, right click on it, select properties and click on Unblock.
 * Copy or move the file to the Grasshopper components folder. You can find this folder through the Grasshopper menu by clicking on File, Special Folders, Components Folder.
 * If you plan on referencing robots.gha in a scripting component and exchange data with other components using the custom parameters of the plugin, you'll need to run the Rhino command GrasshopperDeveloperSettings and disable "Memory load *.GHA assemblies using COFF byte arrays".
 * Restart Rhino or drag robots.gha to the Grasshopper canvas.
+
 
 ## Adding a custom robot
 The _robots.gha_ file already includes the robot models we use at Bartlett School of Architecture. If your robot is not included you can add it yourself by following these instructions.
@@ -30,13 +34,15 @@ The _robots.gha_ file already includes the robot models we use at Bartlett Schoo
 
 * To load your custom robot in Grasshopper, you'll need to change the "F" input of the "Load robot" component to TRUE. The name of the robot should be "MANUFACTUER.MODEL".
 
+
 ## Coordinate systems
 ![Coordinate systems](https://github.com/visose/Robots/blob/master/Documentation/Images/coordinate%20system.png)
 As with Rhino, the plugin uses a right-handed coordinate system. The main coordinate systems are:
 * **World coordinate system:** It's the Rhino document's coordinate system. Cartesian robot targets are defined in this system. They are transformed to the robot coordinate system during post-processing.
 * **Robot coordinate system:** X axis points towards the front of the robot, Z axis vertical to the robot. This is used to position the robot in reference to the world coordinate system. By default robots are place in the world XY plane.
 * **Tool coordinate system:** Used to define the position and orientation of the TCP relative to the flange. Z axis is normal and away from the flange, X axis points downwards.
-	
+
+
 ## Units
 The plugin always uses the same units irrespective on the robot type or document settings.
 * **Length:** Millimeters
@@ -45,6 +51,7 @@ The plugin always uses the same units irrespective on the robot type or document
 * **Time:** Seconds
 * **Linear speed:** Millimeters per second
 * **Angular speed:** Radians per second
+
 
 ## Uploading the program to a robot
 Most robot controllers from ABB, KUKA and UR support uploading a program through a USB port. Use the "Save program" component to create a file of the program and copy it to a USB drive. 
