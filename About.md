@@ -1,5 +1,5 @@
 ## About
-The plugin is developed at BMADE, the workshop of Bartlett School of Architecture. It's purpose is for students to have a free and open source tool to experiment with.
+The plugin is developed at BMADE, the workshop of The Bartlett School of Architecture. It's purpose is for students to have a free and open source tool to experiment with.
 
 We encourage other organizations to use this tool if they find it useful (check the wiki on how to add your own robot model). Be advised that the software might not work as intended and we offer no responsibility for any damage caused while using this software. Industrial robots are very dangerous, keep safety in mind at all times.
 
