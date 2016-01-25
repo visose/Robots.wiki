@@ -17,4 +17,4 @@ This project contains code based on other open source projects.
 * Proper lerp between orientations: http://www.grasshopper3d.com/group/lobster/forum/topics/lobster-reloaded
 
 ## License
-The license of this software will inherit the more restrictive license of the open source projects mentioned above.
+The license of this software will inherit the most restrictive license of the open source projects mentioned above.
