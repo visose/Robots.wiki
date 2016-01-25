@@ -55,7 +55,7 @@ As with Rhino, the plugin uses a right-handed coordinate system. The main coordi
 
 
 ## Units
-The plugin always uses the same units irrespective on the robot type or document settings.
+The plugin always uses the same units irrespective of the robot type or document settings.
 * **Length:** Millimeters
 * **Angle:** Radians
 * **Weight:** Kilograms
