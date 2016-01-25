@@ -2,6 +2,16 @@
 
 Grasshopper plugin for programming ABB, KUKA and UR robots for custom applications. Special care is taken to have feature party between all manufacturers and have them behave as similar as possible. The plugin can also be used as a .NET library to create robot programs through scripting inside Rhino (using Python, C# or VB.NET). Advanced functionality is only exposed through scripting.
 
+#### Navigate this page:
+1. [Download](#Download)
+* [Prerequisites](#Prerequisites)
+* [Installation](#Installation)
+* [Adding a custom robot](#Adding a custom robot)
+* [Coordinate systems](#Coordinate systems)
+* [Units](#Units)
+* [Uploading the program to a robot](#Uploading the program to a robot)
+
+
 
 ## Download
 * Get the _robots.gha_ file from the [latest release](https://github.com/visose/Robots/releases).
@@ -40,6 +50,7 @@ As with Rhino, the plugin uses a right-handed coordinate system. The main coordi
 * **World coordinate system:** It's the Rhino document's coordinate system. Cartesian robot targets are defined in this system. They're transformed to the robot coordinate system during post-processing.
 * **Robot coordinate system:** Used to position the robot in reference to the world coordinate system. By default robots are place in the world XY plane. The X axis points away from the front of the robot, the Z axis points vertically.
 * **Tool coordinate system:** Used to define the position and orientation of the TCP relative to the flange. The Z axis points away from the flange (normal to the flange), the X axis points downwards.
+
 ![Coordinate systems](https://github.com/visose/Robots/blob/master/Documentation/Images/coordinate%20system.png)
 
 
