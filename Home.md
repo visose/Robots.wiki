@@ -6,7 +6,7 @@ Grasshopper plugin for programming ABB, KUKA and UR robots for custom applicatio
 1. [Download](#Download)
 * [Prerequisites](#Prerequisites)
 * [Installation](#Installation)
-* [Adding a custom robot](#Adding a custom robot)
+* [Adding a custom robot](#Adding-a-custom-robot)
 * [Coordinate systems](#Coordinate systems)
 * [Units](#Units)
 * [Uploading the program to a robot](#Uploading the program to a robot)
