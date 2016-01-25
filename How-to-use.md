@@ -1,18 +1,20 @@
 # Grasshopper
 
 The basic Grasshopper workflow:
-	1. Select your robot model using the "Load robot" component.
-	- Define your end effector (TCP, weight and geometry) using the "Create tool" component.
-	- Create a flat list of targets that define your tool path using the "Create target" component.
-	- Create a robot program connecting your list of targets and robot model to the "Create program" component.
-	- Preview the tool path using the "Simulation" component.
-	- Save the robot program to a file using the "Save program" component. If you're using a UR robot, you can also use the "Remote UR" component to stream the program through a network.
+
+1. Select your robot model using the "Load robot" component.
+* Define your end effector (TCP, weight and geometry) using the "Create tool" component.
+* Create a flat list of targets that define your tool path using the "Create target" component.
+* Create a robot program connecting your list of targets and robot model to the "Create program" component.
+* Preview the tool path using the "Simulation" component.
+* Save the robot program to a file using the "Save program" component. If you're using a UR robot, you can also use the "Remote UR" component to stream the program through a network.
+
 
 
 ## Parameters
 
 ### Target
-A target defines a robot pose, how to reach it and what to do when it gets there. A tool path is made out of a list of targets. Besides the pose, targets have following attributes: tool, speed, zone and commands. 
+A target defines a robot pose, how to reach it and what to do when it gets there. A tool path is made out of a list of targets. Besides the pose, targets have following attributes: tool, speed, zone and commands.
 
 There are two types of targets, joint targets and Cartesian targets:
   
@@ -20,20 +22,23 @@ There are two types of targets, joint targets and Cartesian targets:
 The pose of the robot is defined by 6 rotation values corresponding to the 6 axis. This is the only way to unambiguously define a pose. The first target of a robot program should be a joint target.
 	
 #### Cartesian target
-The pose of the robot is defined by a plane that corresponds to the desired position and orientation of the TCP. Cartesian targets can produce singularities, the most common being wrist singularities. This happens when the desired position and orientation requires the 4th and 6th joints to be parallel to each other. It contains two optional attributes, configuration and motion type:
+The pose of the robot is defined by a plane that corresponds to the desired position and orientation of the TCP. Cartesian targets can produce singularities, the most common being wrist singularities. This happens when the desired position and orientation requires the 4th and 6th joints to be parallel to each other.
+
+Cartesian targets contain two optional attributes, configuration and motion type:
 
 ##### Configuration
 Industrial robots have 8 different joint configurations to reach the same TCP position and orientation. By default, the closest configuration to the previous target is selected. This is determined using the least squares method, which is also the closest distance between targets in joint space. All joints are weighted equally. You can explicitly define a configuration by assigning a value (from 0 to 7)  to the Configuration variable. Forcing a configuration doesn't define a pose unambiguously since the joints might rotate clockwise or counter-clockwise depending on the previous target.
 		
 ##### Motion type
-A robot can move towards a Cartesian target either as a joint motion or as a linear motion:
+A robot can move towards a Cartesian target following either a joint motion or a linear motion:
 * **Joint**: This is the default motion type. In a joint motion, the controller calculates the joint rotation values on the target using inverse kinematics and moves all of the joints at proportional but fixed speeds so that they will stop at the same time at the desired target. The motion is linear in joint space but the TCP will follow a curved path in world space. It's useful if the path that the TCP follows is not critical, like in pick and place operations. Since inverse kinematics only needs to be calculated at the end of the path, it's also useful to avoid singularities. 
 * **Linear**: The robot moves towards the target in a straight line in world space. This is useful if the path that the TCP follows is critical, like while milling or extruding material. If the path goes through a singularity at any point it will not be able to continue. If it moves close to a singularity it might slow down below the programmed speed.
 		
 #### Castings
 * A string containing 6 numbers separated by commas will create a joint target with default attribute values.
 * A plane will create a Cartesian target with default attribute values.
-  
+ 
+***
 
 ### Tool
 This parameter defines a tool or end effector mounted to the flange of the robot. In most cases a single tool will be used throughout the tool path, but each target can have a different tool assigned. You might want to change tool if your end effector has more than one TCP, or due to load changes during pick and place. Contains the following attributes:
@@ -42,6 +47,8 @@ This parameter defines a tool or end effector mounted to the flange of the robot
 * **TCP**: Stand for "tool center point". Represents the position and orientation of the tip of the end effector in relation to the flange. The default value is the world XY plane (the center of the flange).
 * **Weight**: The weight of the end effector in kilograms. The default value is 0 kg.
 * **Mesh**: Single mesh representing the geometry of the tool. Used for visualization and collision detection.
+
+***
 
 ### Speed
 Defines a speed to move towards a target. It's made out of multiple variables. The robot will only move at the speed of one of the variables whichever is the limiting factor.
@@ -55,6 +62,7 @@ Defines a speed to move towards a target. It's made out of multiple variables. T
 * A number, integer or string containing a single number will create a speed instance with the value of the number as the translation speed. All other speed variables will be set to their default values.
 * A string containing two numbers separated by a comma will create a speed instance with the first number being the translation speed and the second number being the rotation speed. All other variables will be set to their default values.
   
+***
 
 ### Zone
 Defines an approximation zone for a target. Two variables make up a zone,  a distance (in mm) and a rotation (in radians). The default value is 1 mm.
@@ -65,7 +73,8 @@ Targets can be stop points or way points:
 
 #### Castings
 * A number, integer or string containing a single number will create a zone instance with the value of the number as the distance. A proportional rotation value is approximated.
-  
+
+***
 
 ### Commands
 Targets can contain one or more commands that will be run after the robot reaches the target. Currently the following commands are supported:
@@ -78,14 +87,16 @@ Targets can contain one or more commands that will be run after the robot reache
 * **Stop program**: Pauses a program until an operator resumes the program from the pendant.
 * **Wait**: The robot waits at the target for a given amount of time.
 * **Wait DI**: The robot waits at the target until a given digital input is set to TRUE.
-  
+
+***
 
 ### Robot
 Represents a specific robot model. It's used to calculate the forward and inverse kinematics for Cartesian targets, to check for possible errors and warnings on a program, for collision detection and simulation. If your robot model is not included in the assembly, check the wiki on how to add your own custom models.
 
 #### Remote connection
 You can use the robot parameter to connect to the robot controller through a network. Currently this is only supported on UR robots.
-  
+
+***
 
 ### Program
 A program represents a sequence of targets that a specific robot model will follow.  When a program is created, it do some clean up, fix common mistakes and will run through the targets checking for errors and create a simulation. It also calculate an approximate duration of the program. If the program contains no errors it will create the code in the native language of the robot's manufacturer to upload to the robot's controller. If necessary, this code can then be edited manually. A program containing edited code will not check for warnings or errors and can't be simulated.
