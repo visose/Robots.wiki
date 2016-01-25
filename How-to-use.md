@@ -15,7 +15,7 @@ The basic Grasshopper workflow:
 A target defines a robot pose, how to reach it and what to do when it gets there. A tool path is made out of a list of targets. Besides the pose, targets have following attributes: tool, speed, zone and commands. 
 
 There are two types of targets, joint targets and Cartesian targets:
-
+  
 #### Joint target
 The pose of the robot is defined by 6 rotation values corresponding to the 6 axis. This is the only way to unambiguously define a pose. The first target of a robot program should be a joint target.
 	
@@ -33,67 +33,68 @@ A robot can move towards a Cartesian target either as a joint motion or as a lin
 #### Castings
 * A string containing 6 numbers separated by commas will create a joint target with default attribute values.
 * A plane will create a Cartesian target with default attribute values.
-	
-	
-Tool
+  
+
+### Tool
 This parameter defines a tool or end effector mounted to the flange of the robot. In most cases a single tool will be used throughout the tool path, but each target can have a different tool assigned. You might want to change tool if your end effector has more than one TCP, or due to load changes during pick and place. Contains the following attributes:
 
-	- Name: Name of the tool (should not contain spaces or special characters). The name is used to identify the tool in the pendant and create variable names in post processing.
-	- TCP: Stand for "tool center point". Represents the position and orientation of the tip of the end effector in relation to the flange. The default value is the world XY plane (the center of the flange).
-	- Weight: The weight of the end effector in kilograms. The default value is 0 kg.
-	- Mesh: Single mesh representing the geometry of the tool. Used for visualization and collision detection.
+* **Name**: Name of the tool (should not contain spaces or special characters). The name is used to identify the tool in the pendant and create variable names in post processing.
+* **TCP**: Stand for "tool center point". Represents the position and orientation of the tip of the end effector in relation to the flange. The default value is the world XY plane (the center of the flange).
+* **Weight**: The weight of the end effector in kilograms. The default value is 0 kg.
+* **Mesh**: Single mesh representing the geometry of the tool. Used for visualization and collision detection.
 
-Speed
+### Speed
 Defines a speed to move towards a target. It's made out of multiple variables. The robot will only move at the speed of one of the variables whichever is the limiting factor.
-	- Translation speed: Speed in which the TCP will move world space.  For joint motions, an angular speed is approximated from the translation speed. The default value is 100 mm/s.
-	- Rotation speed: Speed in which the TCP rotates around its normal and speed at which the normal can change angle (swivel). The default value is PI/2 rad/s.
-	- Axis speed: Axis/joint speed override for joint motions as a factor (0 to 1) of the maximum speed (used in KUKA and UR). Can be set only through scripting.
-	- Translation acceleration: Acceleration of the TCP. Can only be set through scripting. Currently only used in UR robots. The default value is 1000 mm/s². 
-	- Axis acceleration: Acceleration of the joint. Can only be set through scripting. Currently only used in UR robots. The default value is PI rad/s². 
+* **Translation speed**: Speed in which the TCP will move world space.  For joint motions, an angular speed is approximated from the translation speed. The default value is 100 mm/s.
+* **Rotation speed**: Speed in which the TCP rotates around its normal and speed at which the normal can change angle (swivel). The default value is PI/2 rad/s.
+* **Axis speed**: Axis/joint speed override for joint motions as a factor (0 to 1) of the maximum speed (used in KUKA and UR). Can be set only through scripting.
+* **Translation acceleration**: Acceleration of the TCP. Can only be set through scripting. Currently only used in UR robots. The default value is 1000 mm/s². 
+* **Axis acceleration**: Acceleration of the joint. Can only be set through scripting. Currently only used in UR robots. The default value is PI rad/s². 
 
-Castings
-	- A number, integer or string containing a single number will create a speed instance with the value of the number as the translation speed. All other speed variables will be set to their default values.
-	- A string containing two numbers separated by a comma will create a speed instance with the first number being the translation speed and the second number being the rotation speed. All other variables will be set to their default values.
+#### Castings
+* A number, integer or string containing a single number will create a speed instance with the value of the number as the translation speed. All other speed variables will be set to their default values.
+* A string containing two numbers separated by a comma will create a speed instance with the first number being the translation speed and the second number being the rotation speed. All other variables will be set to their default values.
+  
 
-Zone
-Defines an approximation zone for a target. Two variables make up a zone,  a distance (in mm) and a rotation (in radians).  The default value is 1 mm.
+### Zone
+Defines an approximation zone for a target. Two variables make up a zone,  a distance (in mm) and a rotation (in radians). The default value is 1 mm.
+
 Targets can be stop points or way points:
-  - Stop points have a distance and rotation value of  0. All axis will completely before moving to the next target. Commands associated with this target will run just after the TCP reaches the target.
- - Way points have a distance or rotation value greater than 0. Once the TCP position is within the distance value to the target, it will start moving towards the next target. One the TCP orientation is within the rotation value, it will start orienting towards the next target. This is useful to create a continuous path and avoid the robot stopping (decelerating and accelerating) at the cost of precision. Commands associated with this target will usually run a bit before the TCP enters the zone area.
+* **Stop points** have a distance and rotation value of  0. All axis will completely before moving to the next target. Commands associated with this target will run just after the TCP reaches the target.
+* **Way points** have a distance or rotation value greater than 0. Once the TCP position is within the distance value to the target, it will start moving towards the next target. One the TCP orientation is within the rotation value, it will start orienting towards the next target. This is useful to create a continuous path and avoid the robot stopping (decelerating and accelerating) at the cost of precision. Commands associated with this target will usually run a bit before the TCP enters the zone area.
 
+#### Castings
+* A number, integer or string containing a single number will create a zone instance with the value of the number as the distance. A proportional rotation value is approximated.
+  
 
-Castings
-	- A number, integer or string containing a single number will create a zone instance with the value of the number as the distance. A proportional rotation value is approximated.
-
-Commands
+### Commands
 Targets can contain one or more commands that will be run after the robot reaches the target. Currently the following commands are supported:
-  - Custom command: Allows the user to write his own command in the native robot language.
-	- Group command: Allows to group a sequence of commands into one.
-	- Message: Sends a text message to the pendant.
-	- Sends a pulse to a specific digital output: The default value for the pulse is 200 ms. A digital output is selected using an index value. The order of the digital output names in robotsData.xml correspond to the index values.
-	- Set AO: Sets an analogue output. The value should be normalized (from -1 to 1). It's then mapped to a nominal voltage value by the controller.
-	- Set DO: Sets a digital output. Changes the state of a digital output to be TRUE or FALSE.
-	- Stop program: Pauses a program until an operator resumes the program from the pendant.
-	- Wait: The robot waits at the target for a given amount of time.
-	- Wait DI: The robot waits at the target until a given digital input is set to TRUE.
+* **Custom command**: Allows the user to write his own command in the native robot language.
+* **Group command**: Allows to group a sequence of commands into one.
+* **Message**: Sends a text message to the pendant.
+* **Pulse DO**: Sends a pulse to a specific digital output: The default value for the pulse is 200 ms. A digital output is selected using an index value. The order of the digital output names in robotsData.xml correspond to the index values.
+* **Set AO**: Sets an analogue output. The value should be normalized (from -1 to 1). It's then mapped to a nominal voltage value by the controller.
+* **Set DO**: Sets a digital output. Changes the state of a digital output to be TRUE or FALSE.
+* **Stop program**: Pauses a program until an operator resumes the program from the pendant.
+* **Wait**: The robot waits at the target for a given amount of time.
+* **Wait DI**: The robot waits at the target until a given digital input is set to TRUE.
+  
 
-
-Robot
+### Robot
 Represents a specific robot model. It's used to calculate the forward and inverse kinematics for Cartesian targets, to check for possible errors and warnings on a program, for collision detection and simulation. If your robot model is not included in the assembly, check the wiki on how to add your own custom models.
 
-Remote connection
+#### Remote connection
 You can use the robot parameter to connect to the robot controller through a network. Currently this is only supported on UR robots.
+  
 
-
-
-Program
+### Program
 A program represents a sequence of targets that a specific robot model will follow.  When a program is created, it do some clean up, fix common mistakes and will run through the targets checking for errors and create a simulation. It also calculate an approximate duration of the program. If the program contains no errors it will create the code in the native language of the robot's manufacturer to upload to the robot's controller. If necessary, this code can then be edited manually. A program containing edited code will not check for warnings or errors and can't be simulated.
 
-Errors
+#### Errors
 After the first error is found, it will stop and output a program ending in the error. Most errors are due to kinematics (the TCP not being able to position itself on the target). There are other errors, like exceeding the maximum payload. To identify the error, preview simulation of the program at the last target. Programs that contain errors won't create native code.
 
-Warnings
+#### Warnings
 The program will also inform of any warnings to take into account. Warnings may include changes in configuration, maximum joint speed reached, targets with unassigned values, first target not set as a joint target. Programs that contain warnings will create native code and might be safe to run if the warnings are believed to not cause any issues.
 
-Simulation
+#### Simulation
 The program contains a simulation of the tool path. The simulation currently doesn't take into account acceleration, deceleration or approximation zones. It simulates both linear and joint motions, actual robot speed, including slowdowns when moving close to singularities and wait times.
