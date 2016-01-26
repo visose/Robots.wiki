@@ -9,7 +9,7 @@ Grasshopper plugin for programming ABB, KUKA and UR robots for custom applicatio
 * [Adding a custom robot](#adding-a-custom-robot)
 * [Coordinate systems](#coordinate-systems)
 * [Units](#units)
-* [Uploading the program to a robot](#uploading-the-program-to-a-robot)
+* [Uploading to a robot](#uploading-the-program-to-a-robot)
 
 
 
