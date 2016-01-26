@@ -115,7 +115,9 @@ You can use the robot parameter to connect to the robot controller through a net
 
 ### Program
 A program defines a complete toolpath and creates the necessary robot code to run it. To create a program you need a list of targets and a robot model.  
+
 When a program is created, the following post processing is done:
+
 1. It will clean up and fix common mistakes. 
 * It will run through the sequence of targets checking for kinematic or other errors.
 * It will return warnings for unexpected behavior.
