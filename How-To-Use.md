@@ -115,13 +115,13 @@ You can use the robot parameter to connect to the robot controller through a net
 
 ### Program
 A program defines a complete toolpath and creates the necessary robot code to run it. To create a program you need a list of targets and a robot model.  
-When a program is created, the following post processing is done: 
+When a program is created, the following post processing is done:
 1. It will clean up and fix common mistakes. 
-2. It will run through the sequence of targets checking for kinematic or other errors.
-3. It will return warnings for unexpected behavior.
-3. It will generate a simulation to preview the toolpath.
-4. It calculate an approximate duration of the program.
-5. If there are no errors, it will generate the necessary code in the robot's native language.
+* It will run through the sequence of targets checking for kinematic or other errors.
+* It will return warnings for unexpected behavior.
+* It will generate a simulation to preview the toolpath.
+* It calculate an approximate duration of the program.
+* If there are no errors, it will generate the necessary code in the robot's native language.
 
 #### Errors
 After the first error is found, it will stop and output a program ending in the error. Most errors are due to kinematics (the TCP not being able to position itself on the target). There are other errors, like exceeding the maximum payload. To identify the error, preview simulation of the program at the last target. Programs that contain errors won't create native code.
