@@ -112,13 +112,23 @@ You can use the robot parameter to connect to the robot controller through a net
 ***
 
 ### Program
-A program represents a sequence of targets that a specific robot model will follow.  When a program is created, it do some clean up, fix common mistakes and will run through the targets checking for errors and create a simulation. It also calculate an approximate duration of the program. If the program contains no errors it will create the code in the native language of the robot's manufacturer to upload to the robot's controller. If necessary, this code can then be edited manually. A program containing edited code will not check for warnings or errors and can't be simulated.
+A program defines a complete toolpath and creates the necessary robot code to run it. To create a program you need a list of targets and a robot model.  
+When a program is created, the following post processing is done: 
+1. It will clean up and fix common mistakes. 
+2. It will run through the sequence of targets checking for kinematic or other errors.
+3. It will return warnings for unexpected behavior.
+3. It will generate a simulation to preview the toolpath.
+4. It calculate an approximate duration of the program.
+5. If there are no errors, it will generate the necessary code in the robot's native language.
 
 #### Errors
 After the first error is found, it will stop and output a program ending in the error. Most errors are due to kinematics (the TCP not being able to position itself on the target). There are other errors, like exceeding the maximum payload. To identify the error, preview simulation of the program at the last target. Programs that contain errors won't create native code.
 
 #### Warnings
 The program will also inform of any warnings to take into account. Warnings may include changes in configuration, maximum joint speed reached, targets with unassigned values, first target not set as a joint target. Programs that contain warnings will create native code and might be safe to run if the warnings are believed to not cause any issues.
+
+#### Code
+To run the program, a code has to be generated in the specific language used by the manufacturer (RAPID for ABB robots, KRL for KUKA robots and URSript for UR robots). If necessary, this code can then be edited manually. A program containing edited code will not check for warnings or errors and can't be simulated.
 
 #### Simulation
 The program contains a simulation of the tool path. The simulation currently doesn't take into account acceleration, deceleration or approximation zones. It simulates both linear and joint motions, actual robot speed, including slowdowns when moving close to singularities and wait times.
