@@ -64,7 +64,7 @@ This parameter defines a tool or end effector mounted to the flange of the robot
 ***
 
 ### Speed
-Defines a speed to move towards a target. It's made out of multiple variables. The robot will only move at the speed of one of the variables whichever is the limiting factor.
+Defines a speed to move towards a target. It's made out of multiple variables. The robot will move at the speed of the variable which is the limiting factor. 
 * **Translation speed**: Speed in which the TCP will move world space.  For joint motions, an angular speed is approximated from the translation speed. The default value is 100 mm/s.
 * **Rotation speed**: Speed in which the TCP rotates around its normal and speed at which the normal can change angle (swivel). The default value is PI/2 rad/s.
 * **Axis speed**: Axis/joint speed override for joint motions as a factor (0 to 1) of the maximum speed (used in KUKA and UR). Can be set only through scripting.
@@ -74,6 +74,7 @@ Defines a speed to move towards a target. It's made out of multiple variables. T
 #### Castings
 * A number, integer or string containing a single number will create a speed instance with the value of the number as the translation speed. All other speed variables will be set to their default values.
 * A string containing two numbers separated by a comma will create a speed instance with the first number being the translation speed and the second number being the rotation speed. All other variables will be set to their default values.
+* **IMPORTANT**: If multiple targets use the same speed, first use a string or number to cast into a speed parameter, then assign the parameter to the different targets. Don't assign a string or number directly as a speed to multiple targets, as different speed instances will be created (even if they have the same value) and will create unnecessary duplication in the robot code.
   
 ***
 
@@ -83,6 +84,7 @@ Defines an approximation zone for a target. Two variables make up a zone,  a dis
 Targets can be stop points or way points:
 * **Stop points** have a distance and rotation value of  0. All axis will completely before moving to the next target. Commands associated with this target will run just after the TCP reaches the target.
 * **Way points** have a distance or rotation value greater than 0. Once the TCP position is within the distance value to the target, it will start moving towards the next target. One the TCP orientation is within the rotation value, it will start orienting towards the next target. This is useful to create a continuous path and avoid the robot stopping (decelerating and accelerating) at the cost of precision. Commands associated with this target will usually run a bit before the TCP enters the zone area.
+* **IMPORTANT**: If multiple targets use the same zone, first use a string or number to cast into a zone parameter, then assign the parameter to the different targets. Don't assign a string or number directly as a zone to multiple targets, as different zone instances will be created (even if they have the same value) and will create unnecessary duplication in the robot code.
 
 #### Castings
 * A number, integer or string containing a single number will create a zone instance with the value of the number as the distance. A proportional rotation value is approximated.
