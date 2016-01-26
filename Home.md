@@ -69,7 +69,24 @@ Most robot controllers from ABB, KUKA and UR support uploading a program through
 
 The fastest way is upload the program through a network connection. If you use a LAN cable to connect directly your PC to a KUKA or UR controller, you'll need to know the IP of the controller and assign an IP manually to your PC in your network adapter settings. ABB controllers (IRC5) include a DHCP server, so you don't need to set an IP address. If you use a router with DHCP server to connect to KUKA or UR controllers you can set both the IP of your PC and controller to automatic. The following is the currently preferred upload method for each robot manufacturer (more integration of the upload process within Grasshopper is planned):
 
-* **KUKA:** KUKA controllers run on top of Windows. Create a shared folder in the controller as you would in a Windows PC. You'll need to know the a username and password to access the shared folders (the default username and password depend on the controller version). In Grasshopper, use the "Save program" component and set the folder path to point to the shared folder. You'll need to use the pendant to copy the program from the shared folder to the program folder to be able to select it.
-* **UR:** If the program is not very long, use the "Remote UR" component to establish an TCP connection to the controller. You can then stream the program to the controller directly from Grasshopper. If the program is long, or you want to upload multiple files, you can use an FTP client (that supports a secure connection) to upload the program to the controller.
-* **ABB:** Install [RobotStudio](http://new.abb.com/products/robotics/robotstudio/downloads) (you can use the free version). Click on "Online" and then "One click connect". If the program is not very long, in Grasshopper, connect a text panel to the code output of the "Create program" component. Right click on the panel and select "Copy data only". In Robot Studio, switch to the "RAPID" tab. If the controller is in manual mode, click on "Request Write Access" button in the ribbon. You'll need to acknowledge in the pendant. On the left hand side, double click on the MainModule and replace the code by pasting the code from Grasshopper. Close the module to save the file. For longer files or uploading multiple files, in Grasshopper, use the "Save program" component. In Robot Studio, switch to the "Controller" tab and click on the "File transfer" button in the ribbon.
+#### KUKA
+1. KUKA controllers run on top of Windows. Create a shared folder in the controller as you would in a Windows PC. You'll need to know the a username and password to access the shared folders (the default username and password depend on the controller version).
+* In Grasshopper, use the "Save program" component and set the folder path to point to the shared folder.
+* Use the pendant to copy the program from the shared folder to the program folder to be able to select it.
+
+#### UR
+1. If the program is not very long, use the "Remote UR" component to establish an TCP connection to the controller. You can then stream the program to the controller directly from Grasshopper.
+* If the program is long, or you want to upload multiple files, you can use an FTP client (that supports a secure connection) to upload the program.
+
+#### ABB
+1. Install [RobotStudio](http://new.abb.com/products/robotics/robotstudio/downloads) (you can use the free version).
+* Open RobotStudio and click on "Online" and then "One click connect". 
+* If the program is not very long, in Grasshopper, connect a text panel to the code output of the "Create program" component. 
+* Right click on the panel and select "Copy data only".
+* In RobotStudio, switch to the "RAPID" tab.
+* If the controller is in manual mode, click on "Request Write Access" button in the ribbon. You'll need to acknowledge in the pendant. 
+* On the left hand side, double click on the MainModule and replace the code by pasting the code from Grasshopper.
+* Close the module to save the file.
+* For longer files or uploading multiple files, in Grasshopper, use the "Save program" component.
+* In Robot Studio, switch to the "Controller" tab and click on the "File transfer" button in the ribbon.
 
