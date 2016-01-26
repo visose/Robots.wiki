@@ -1,3 +1,16 @@
+#### Navigate this page:
+1. [Grasshopper](#grasshopper)
+  1. [Parameters](#parameters)
+    1. [Target](#target)
+    *  [Tool](#tool)
+    *  [Speed](#speed)
+    *  [Zone](#zone)
+    *  [Commands](#commands)
+    *  [Robot](#robot)
+    *  [Program](#program)
+  2. [Components](#components)
+* [Scripting](#scripting)
+
 # Grasshopper
 
 The basic Grasshopper workflow:
@@ -109,3 +122,13 @@ The program will also inform of any warnings to take into account. Warnings may 
 
 #### Simulation
 The program contains a simulation of the tool path. The simulation currently doesn't take into account acceleration, deceleration or approximation zones. It simulates both linear and joint motions, actual robot speed, including slowdowns when moving close to singularities and wait times.
+
+***
+
+## Components
+
+Coming soon...
+
+# Scripting
+
+Coming soon...
