@@ -34,7 +34,7 @@ Grasshopper plugin for programming ABB, KUKA and UR robots for custom applicatio
 
 
 ## Adding a custom robot
-The _robots.gha_ file already includes the robot models we use at Bartlett School of Architecture. If your robot is not included you can add it yourself by following these instructions.
+The _robots.gha_ file already includes the robot models we use at The Bartlett School of Architecture. If your robot is not included you can add it yourself by following these instructions.
 
 * Download the files _robotsData.xml_ and _robotsGeometry.3dm_ found in the [Resources folder](https://github.com/visose/Robots/tree/master/Robots/Resources) of this repository. Copy these files to the same folder as _robots.gha_.
 
