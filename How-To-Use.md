@@ -32,15 +32,15 @@ A target defines a robot pose, how to reach it and what to do when it gets there
 There are two types of targets, joint targets and Cartesian targets:
   
 #### Joint target
-The pose of the robot is defined by 6 rotation values corresponding to the 6 axis. This is the only way to unambiguously define a pose. The first target of a robot program should be a joint target.
+The pose of the robot is defined by 6 rotation values corresponding to the 6 axes. This is the only way to unambiguously define a pose. The first target of a robot program should be a joint target.
 	
 #### Cartesian target
 The pose of the robot is defined by a plane that corresponds to the desired position and orientation of the TCP. Cartesian targets can produce singularities, the most common being wrist singularities. This happens when the desired position and orientation requires the 4th and 6th joints to be parallel to each other.
 
-Cartesian targets contain two optional attributes, configuration and motion type:
+Cartesian targets contain two optional attributes, _configuration_ and _motion type_:
 
 ##### Configuration
-Industrial robots have 8 different joint configurations to reach the same TCP position and orientation. By default, the closest configuration to the previous target is selected. This is determined using the least squares method, which is also the closest distance between targets in joint space. All joints are weighted equally. You can explicitly define a configuration by assigning a value (from 0 to 7)  to the Configuration variable. Forcing a configuration doesn't define a pose unambiguously since the joints might rotate clockwise or counter-clockwise depending on the previous target.
+Industrial robots have 8 different joint configurations to reach the same TCP position and orientation. By default, the configuration in which the joints have to rotate the least is selected. This is determined using the least squares method, which is also the closest distance between targets in joint space. All joints are weighted equally. You can explicitly define a configuration by assigning a value (from 0 to 7)  to the Configuration variable. Forcing a configuration doesn't define a pose unambiguously since the joints might rotate clockwise or counter-clockwise depending on the previous target.
 		
 ##### Motion type
 A robot can move towards a Cartesian target following either a joint motion or a linear motion:
