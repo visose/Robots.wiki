@@ -6,7 +6,6 @@
   * [Coordinate systems](https://github.com/visose/Robots/wiki/Home#coordinate-systems)
   * [Units](https://github.com/visose/Robots/wiki/Home#units)
   * [Uploading to a robot](https://github.com/visose/Robots/wiki/Home#uploading-the-program-to-a-robot)
-
 * [**How To Use**](https://github.com/visose/Robots/wiki/How-To-Use)
   1. [Grasshopper](https://github.com/visose/Robots/wiki/How-To-Use#grasshopper)
     1. [Parameters](https://github.com/visose/Robots/wiki/How-To-Use#parameters)
@@ -19,5 +18,4 @@
       *  [Program](https://github.com/visose/Robots/wiki/How-To-Use#program)
     2. [Components](https://github.com/visose/Robots/wiki/How-To-Use#components)
   * [Scripting](https://github.com/visose/Robots/wiki/How-To-Use#scripting)
-
 * [**About**](https://github.com/visose/Robots/wiki/About)  
