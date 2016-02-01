@@ -26,7 +26,7 @@ Grasshopper plugin for programming ABB, KUKA and UR robots for custom applicatio
 
 
 ## Installation
-* Download the _robots.gha_ file from the [latest release](https://github.com/visose/Robots/releases).
+1. Download the _robots.gha_ file from the [latest release](https://github.com/visose/Robots/releases).
 * Open the folder that contains the downloaded file, right click on it, select properties and click on Unblock.
 * Copy or move the file to the Grasshopper components folder. You can find this folder through the Grasshopper menu by clicking on _File, Special Folders, Components Folder_.
 * If you plan on referencing _robots.gha_ in a scripting component and exchange data with other components using the custom parameters of the plugin, you'll need to run the Rhino command _GrasshopperDeveloperSettings_ and disable _"Memory load *.GHA assemblies using COFF byte arrays"_.
