@@ -18,4 +18,5 @@
       *  [Program](https://github.com/visose/Robots/wiki/How-To-Use#program)
     2. [Components](https://github.com/visose/Robots/wiki/How-To-Use#components)
   * [Scripting](https://github.com/visose/Robots/wiki/How-To-Use#scripting)
-* [**About**](https://github.com/visose/Robots/wiki/About)  
+* [**About**](https://github.com/visose/Robots/wiki/About)
+* [**Bartlett**](https://github.com/visose/Robots/wiki/Bartlett)  
