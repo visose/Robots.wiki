@@ -14,7 +14,10 @@ This project contains code based on other open source projects.
 * Spherical wrist kinematics: https://github.com/whitegreen/KinematikJava
 * Matrix to axis angles: http://www.euclideanspace.com/maths/geometry/rotations/conversions/matrixToAngle
 * Sphere from 4 surface points: http://stackoverflow.com/questions/13600739/calculate-centre-of-sphere-whose-surface-contains-4-points-c
-* Proper lerp between orientations: http://www.grasshopper3d.com/group/lobster/forum/topics/lobster-reloaded
+* Proper lerp between 3D rotations: http://www.grasshopper3d.com/group/lobster/forum/topics/lobster-reloaded
+
+* Icon design by Vincent Huyghe
+* Additional icons by Ryan Luke Johns
 
 ## License
 The license of this software will inherit the most restrictive license of the open source projects mentioned above.
