@@ -1,8 +1,6 @@
-# Robot Libraries
-
 Bellow is a list of robot cell libraries with the configuration parameters of the workshop they belong to. If your workshop is not listed bellow, you can download any of these and modify them to create your own, or you can email us and we will create one for you.
 
-Steps to install the library:
+### Steps to install the library:
 
 1. Download at least one pair of XML and 3DM files from the [libraries folder](https://github.com/visose/Robots/tree/master/Libraries). You can install as many libraries as you want.
 * Place them inside a /robots/ subfolder folder under the Grasshopper plugin folder.
