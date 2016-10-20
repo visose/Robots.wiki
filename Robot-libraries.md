@@ -14,25 +14,25 @@ Bellow is a list of robot cell libraries with the configuration parameters of th
 ABB IRB120, ABB IRB1600, KUKA KR6, KUKA KR60-HA + DKP400 + KL1000-2, UR10
 
 #### AA School of Architecture
-Robots cells included:
+###### Robots cells included:
 KUKA KR60 + KP1V500, KUKA KR30, KUKA KR60 + KUKA KR30 coordinated (RoboTeam)
 
 #### UEM Universidad Europea de Madrid
-Robots cells included:
+###### Robots cells included:
 ABB IRB120, ABB IRB1600, ABB IRB2600, ABB IRB1600 + ABB IRB2600 coordinated (Multimove)
 
 #### CITA Centre for Information Technology and Architecture
-Robots cells included:
+###### Robots cells included:
 ABB IRB140
 
 #### UEL University of East London
-Robots cells included:
+###### Robots cells included:
 ABB IRB6620
 
 #### Grymsdyke Farm
-Robots cells included:
+###### Robots cells included:
 KUKA KR210, ABB 120
 
 #### Nagami
-Robots cells included:
+###### Robots cells included:
 ABB IRB4600
