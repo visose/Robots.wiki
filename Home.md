@@ -15,6 +15,7 @@ Grasshopper plugin for programming ABB, KUKA and UR robots for custom applicatio
 
 ## Download
 * Get the _robots.gha_ file from the [latest release](https://github.com/visose/Robots/releases).
+* Get one or more [robot cell libraries](https://github.com/visose/Robots/wiki/Robot-libraries)
 * Get the [example files](https://github.com/visose/Robots/tree/master/Documentation/Examples).
 
 
@@ -34,15 +35,7 @@ Grasshopper plugin for programming ABB, KUKA and UR robots for custom applicatio
 
 
 ## Adding a custom robot
-The _robots.gha_ file already includes the robot models we use at The Bartlett School of Architecture. If your robot is not included you can add it yourself by following these instructions.
-
-* Download the files _robotsData.xml_ and _robotsGeometry.3dm_ found in the [Resources folder](https://github.com/visose/Robots/tree/master/Robots/Resources) of this repository. Copy these files to the same folder as _robots.gha_.
-
-* The 3DM file contains the geometry of the robot. Each robot is made out of exactly 7 mesh objects (the base plus the 6 joints). Open the 3DM file and create a new layer with the naming convention "MANUFACTUER.MODEL", place the mesh representing the base on this layer. Create 6 sublayers named 1 to 6 and place the mesh corresponding to each joint number. You can usually find CAD files in the manufacturers website containing the geometry of the robot.
-
-* The XML file contains the attributes of the robot. Duplicate one of the robot elements as reference and replace the values. You can find most of this data on the manufacturers website. The "a" and "d" values of the joints correspond to DH parameters. There are different conventions for DH parameters, so check the other robots in the XML file to see if the values make sense, you might need to change the order.
-
-* To load your custom robot in Grasshopper, you'll need to set the "F" input of the "Load robot" component to TRUE. The name of the robot should be "MANUFACTUER.MODEL".
+Visit the [robot libraries](https://github.com/visose/Robots/wiki/Robot-libraries) section for instructions on how to add your own robot cells.
 
 
 ## Coordinate systems
