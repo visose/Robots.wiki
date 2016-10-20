@@ -7,6 +7,7 @@ Bellow is a list of robot cell libraries with the configuration parameters of th
 * Open Rhino, run the command GrasshopperDevelopperSettings and disable the "Memory load .GHA assemblies..." checkbox.
 * Restart Rhino and open Grasshopper. The robot cells should appear in a value list you place a 'Load Robot System' component.
 
+
 ## List of Libraries
 ### Bartlett School of Architecture
 Robots cells included:
