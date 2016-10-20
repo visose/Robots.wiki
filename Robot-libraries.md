@@ -10,7 +10,7 @@ Bellow is a list of robot cell libraries with the configuration parameters of th
 
 ## List of Libraries
 #### Bartlett School of Architecture
-Robots cells included:
+##### Robots cells included:
 ABB IRB120, ABB IRB1600, KUKA KR6, KUKA KR60-HA + DKP400 + KL1000-2, UR10
 
 #### AA School of Architecture
