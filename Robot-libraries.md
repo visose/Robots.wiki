@@ -1,6 +1,6 @@
 # Robot Libraries
 
-Bellow is a list of robot cell libraries already with the configuration parameters of the workshop they belong to. If your workshop is not listed bellow, you can download any of these and modify it to create your own.
+Bellow is a list of robot cell libraries with the configuration parameters of the workshop they belong to. If your workshop is not listed bellow, you can download any of these and modify them to create your own, or you can email us and we will create one for you.
 
 Steps to install the library:
 
