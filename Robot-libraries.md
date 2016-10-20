@@ -4,7 +4,7 @@ Bellow is a list of robot cell libraries already with the configuration paramete
 
 Steps to install the library:
 
-1. Download at least one pair of XML and 3DM files from the libraries folder. You can install as many libraries as you want.
+1. Download at least one pair of XML and 3DM files from the [libraries folder](https://github.com/visose/Robots/tree/master/Libraries).You can install as many libraries as you want.
 * Place them inside a /robots/ subfolder folder under the Grasshopper plugin folder.
 * Open Rhino, run the command GrasshopperDevelopperSettings and disable the "Memory load .GHA assemblies..." checkbox.
 * Restart Rhino and open Grasshopper. The robot cells should appear in a value list you place a 'Load Robot System' component.
