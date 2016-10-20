@@ -3,10 +3,11 @@
 Bellow is a list of robot cell libraries already with the configuration parameters of the workshop they belong to. If your workshop is not listed bellow, you can download any of these and modify it to create your own.
 
 Steps to install the library:
+
 1. Download at least one XML and 3DM file pair of files. You can install as many libraries as you want.
-2. Place them inside a /robots/ subfolder folder under the Grasshopper plugin folder.
-3. Open Rhino, run the command GrasshopperDevelopperSettings and disable the "Memory load .GHA assemblies..." checkbox.
-4. Restart Rhino and open Grasshopper. The robot cells should appear in a value list you place a 'Load Robot System' component.
+* Place them inside a /robots/ subfolder folder under the Grasshopper plugin folder.
+* Open Rhino, run the command GrasshopperDevelopperSettings and disable the "Memory load .GHA assemblies..." checkbox.
+* Restart Rhino and open Grasshopper. The robot cells should appear in a value list you place a 'Load Robot System' component.
 
 ## List of Libraries
 ### Bartlett School of Architecture
