@@ -42,7 +42,7 @@ Download | Robot cells included
 ### Grymsdyke Farm
 Download | Robot cells included 
 :--- | :---
-[grymsdyke.xml](https://github.com/visose/Robots/blob/master/Libraries/grymsdyke.xml) [grymsdyke.3dm](https://github.com/visose/Robots/blob/master/Libraries/grymsdyke.3dm) | KUKA KR210, ABB 120
+[grymsdyke.xml](https://github.com/visose/Robots/blob/master/Libraries/grymsdyke.xml) [grymsdyke.3dm](https://github.com/visose/Robots/blob/master/Libraries/grymsdyke.3dm) | KUKA KR210, ABB IRB120
 
 
 ### Nagami
