@@ -8,6 +8,8 @@ To contact us please email to:
 * Vincent Huyghe [(vincent.huyghe@ucl.ac.uk)](mailto:vincent.huyghe@ucl.ac.uk)
 
 ## Credits
+
+### Open source
 This project contains code based on other open source projects.
 
 * UR kinematics: https://github.com/ros-industrial/universal_robot/blob/indigo-devel/ur_kinematics/src/ur_kin.cpp
@@ -16,6 +18,7 @@ This project contains code based on other open source projects.
 * Sphere from 4 surface points: http://stackoverflow.com/questions/13600739/calculate-centre-of-sphere-whose-surface-contains-4-points-c
 * Proper lerp between 3D rotations: http://www.grasshopper3d.com/group/lobster/forum/topics/lobster-reloaded
 
+### Contributors
 * Icon design by Vincent Huyghe
 * Additional icons by Ryan Luke Johns
 
