@@ -10,30 +10,38 @@ Bellow is a list of robot cell libraries with the configuration parameters of th
 
 ## List of Libraries
 ### Bartlett School of Architecture
+Download | Robot cells included 
+--- | ---
+[bartlett.xml](https://github.com/visose/Robots/blob/master/Libraries/bartlett.xml) [bartlett.3dm](https://github.com/visose/Robots/blob/master/Libraries/bartlett.3dm) | ABB IRB120, ABB IRB1600, KUKA KR6, KUKA KR60-HA + DKP400 + KL1000-2, UR10
 ###### Robots cells included:
-ABB IRB120, ABB IRB1600, KUKA KR6, KUKA KR60-HA + DKP400 + KL1000-2, UR10
+
 
 ### AA School of Architecture
-Download | Robot Cells included 
+Download | Robot cells included 
 --- | ---
 [AA.xml](https://github.com/visose/Robots/blob/master/Libraries/AA.xml) [AA.3dm](https://github.com/visose/Robots/blob/master/Libraries/AA.3dm) | KUKA KR60 + KP1V500, KUKA KR30, KUKA KR60 + KUKA KR30 coordinated (RoboTeam)
 
 ### UEM Universidad Europea de Madrid
-###### Robots cells included:
-ABB IRB120, ABB IRB1600, ABB IRB2600, ABB IRB1600 + ABB IRB2600 coordinated (Multimove)
+Download | Robot cells included 
+--- | ---
+[uem.xml](https://github.com/visose/Robots/blob/master/Libraries/uem.xml) [uem.3dm](https://github.com/visose/Robots/blob/master/Libraries/uem.3dm) | ABB IRB120, ABB IRB1600, ABB IRB2600, ABB IRB1600 + ABB IRB2600 coordinated (Multimove)
 
 ### CITA Centre for Information Technology and Architecture
-###### Robots cells included:
-ABB IRB140
+Download | Robot cells included 
+--- | ---
+[cita.xml](https://github.com/visose/Robots/blob/master/Libraries/cita.xml) [cita.3dm](https://github.com/visose/Robots/blob/master/Libraries/cita.3dm) | ABB IRB140
 
 ### UEL University of East London
-###### Robots cells included:
-ABB IRB6620
+Download | Robot cells included 
+--- | ---
+[uel.xml](https://github.com/visose/Robots/blob/master/Libraries/uel.xml) [uel.3dm](https://github.com/visose/Robots/blob/master/Libraries/uel.3dm) | ABB IRB6620
 
 ### Grymsdyke Farm
-###### Robots cells included:
-KUKA KR210, ABB 120
+Download | Robot cells included 
+--- | ---
+[grymsdyke.xml](https://github.com/visose/Robots/blob/master/Libraries/grymsdyke.xml) [grymsdyke.3dm](https://github.com/visose/Robots/blob/master/Libraries/grymsdyke.3dm) | KUKA KR210, ABB 120
 
 ### Nagami
-###### Robots cells included:
-ABB IRB4600
+Download | Robot cells included 
+--- | ---
+[nagami.xml](https://github.com/visose/Robots/blob/master/Libraries/nagami.xml) [nagami.3dm](https://github.com/visose/Robots/blob/master/Libraries/nagami.3dm) | ABB IRB4600
