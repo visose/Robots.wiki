@@ -5,6 +5,7 @@
     *  [Tool](#tool)
     *  [Speed](#speed)
     *  [Zone](#zone)
+    *  [Frame](#zone)
     *  [Commands](#commands)
     *  [Robot](#robot)
     *  [Program](#program)
@@ -27,7 +28,7 @@ The basic Grasshopper workflow:
 ## Parameters
 
 ### Target
-A target defines a robot pose, how to reach it and what to do when it gets there. A tool path is made out of a list of targets. Besides the pose, targets have following attributes: tool, speed, zone and commands.
+A target defines a robot pose, how to reach it and what to do when it gets there. A tool path is made out of a list of targets. Besides the pose, targets have following attributes: tool, speed, zone, frame, external axes and commands.
 
 There are two types of targets, joint targets and Cartesian targets:
   
@@ -90,6 +91,20 @@ Targets can be stop points or way points:
 * A number, integer or string containing a single number will create a zone instance with the value of the number as the distance. A proportional rotation value is approximated.
 
 ***
+
+### Frame
+Defines a reference frame for the targets relative to the frame origin. The frame can be moved by an external axes or an additional coordinated robot (kinematic coupling). The default value is a static frame in the world origin.
+
+The position of the targets have to be creates as if the frame was the world origin. For example, a target with a coordinate of (0,0,100) and a frame located at (100,100,100) will be placed in the world coordinate (100,100,200).
+
+To create a kinematically coupled frame in Grasshopper use the 'Create frame' component. Assign the mechanical group and the mechanism that moves the frame. For example, as cell that only contains a robot with a positioner should have the values 'mechanical group: 0', 'mechanism: 0'. A cell containing two coordinated robots where the second robot moves the frame should have the values 'mechanical group: 1', 'mechanism: -1'.
+
+
+#### Castings
+* Any plane will create a static frame with the plane as the frames position and orientation.
+
+***
+
 
 ### Commands
 Targets can contain one or more commands that will be run after the robot reaches the target. Currently the following commands are supported:
