@@ -15,11 +15,11 @@ ABB IRB120, ABB IRB1600, KUKA KR6, KUKA KR60-HA + DKP400 + KL1000-2, UR10
 
 ### AA School of Architecture
 Download | test
-Robots cells | KUKA KR60 + KP1V500, KUKA KR30, KUKA KR60 + KUKA KR30 coordinated (RoboTeam)
+Robots cells | 
 
 Download | Robot Cells 
 --- | ---
-1 | 2 
+AA.xml AA.3dm | KUKA KR60 + KP1V500, KUKA KR30, KUKA KR60 + KUKA KR30 coordinated (RoboTeam)
 
 ### UEM Universidad Europea de Madrid
 ###### Robots cells included:
