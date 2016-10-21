@@ -14,7 +14,7 @@ Bellow is a list of robot cell libraries with the configuration parameters of th
 ABB IRB120, ABB IRB1600, KUKA KR6, KUKA KR60-HA + DKP400 + KL1000-2, UR10
 
 ### AA School of Architecture
-Download |
+Download | test
 Robots cells | KUKA KR60 + KP1V500, KUKA KR30, KUKA KR60 + KUKA KR30 coordinated (RoboTeam)
 
 ### UEM Universidad Europea de Madrid
