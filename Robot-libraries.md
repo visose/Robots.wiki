@@ -11,7 +11,7 @@ Bellow is a list of robot cell libraries with the configuration parameters of th
 ## List of Libraries
 ### Bartlett School of Architecture
 Download | Robot cells included 
---- | ---
+:--- | :---
 [bartlett.xml](https://github.com/visose/Robots/blob/master/Libraries/bartlett.xml) [bartlett.3dm](https://github.com/visose/Robots/blob/master/Libraries/bartlett.3dm) | ABB IRB120, ABB IRB1600, KUKA KR6, KUKA KR60-HA + DKP400 + KL1000-2, UR10
 ###### Robots cells included:
 
