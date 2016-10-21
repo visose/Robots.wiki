@@ -17,6 +17,7 @@ ABB IRB120, ABB IRB1600, KUKA KR6, KUKA KR60-HA + DKP400 + KL1000-2, UR10
 Download | test
 Robots cells | KUKA KR60 + KP1V500, KUKA KR30, KUKA KR60 + KUKA KR30 coordinated (RoboTeam)
 
+| | 
 --- | --- | ---
 *Still* | `renders` | **nicely**
 1 | 2 | 3
