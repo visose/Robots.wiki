@@ -68,19 +68,21 @@ This parameter defines a tool or end effector mounted to the flange of the robot
 Defines a speed to move towards a target. It's made out of multiple variables. The robot will move at the speed of the variable which is the limiting factor. 
 * **Translation speed**: Speed in which the TCP will move world space.  For joint motions, an angular speed is approximated from the translation speed. The default value is 100 mm/s.
 * **Rotation speed**: Speed in which the TCP rotates around its normal and speed at which the normal can change angle (swivel). The default value is PI/2 rad/s.
-* **Axis speed**: Axis/joint speed override for joint motions as a factor (0 to 1) of the maximum speed (used in KUKA and UR). Can be set only through scripting.
+* **Axis speed**: Axis/joint speed override for joint motions as a factor (0 to 1) of the maximum speed (used in KUKA and UR). This will only be used for joint motions and external axes.
 * **Translation acceleration**: Acceleration of the TCP. Can only be set through scripting. Currently only used in UR robots. The default value is 1000 mm/s². 
 * **Axis acceleration**: Acceleration of the joint. Can only be set through scripting. Currently only used in UR robots. The default value is PI rad/s². 
 
 #### Castings
 * A number, integer or string containing a single number will create a speed instance with the value of the number as the translation speed. All other speed variables will be set to their default values.
 * A string containing two numbers separated by a comma will create a speed instance with the first number being the translation speed and the second number being the rotation speed. All other variables will be set to their default values.
+* A string containing two numbers separated by a comma will create a speed instance with the first number being the translation speed, the second number being the rotation speed and the third number being the axis speed. All other variables will be set to their default values.
+
 * **IMPORTANT**: If multiple targets use the same speed, first use a string or number to cast into a speed parameter, then assign the parameter to the different targets. Don't assign a string or number directly as a speed to multiple targets, as different speed instances will be created (even if they have the same value) and will create unnecessary duplication in the robot code.
   
 ***
 
 ### Zone
-Defines an approximation zone for a target. Two variables make up a zone,  a distance (in mm) and a rotation (in radians). The default value is 1 mm.
+Defines an approximation zone for a target. Two variables make up a zone,  a distance (in mm) and a rotation (in radians). The default value is 0 mm.
 
 Targets can be stop points or way points:
 * **Stop points** have a distance and rotation value of  0. All axis will completely before moving to the next target. Commands associated with this target will run just after the TCP reaches the target.
