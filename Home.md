@@ -15,14 +15,14 @@ Grasshopper plugin for programming ABB, KUKA and UR robots for custom applicatio
 
 ## Download
 * Get the _robots.gha_ file from the [latest release](https://github.com/visose/Robots/releases).
-* Get one or more [robot cell libraries](https://github.com/visose/Robots/wiki/Robot-libraries)
+* Get one or more [robot libraries](https://github.com/visose/Robots/tree/master/Libraries) (they work with the Bartlett robot library).
 * Get the [example files](https://github.com/visose/Robots/tree/master/Documentation/Examples).
 
 
 ## Prerequisites
 * Windows 7 or above
 * .NET Framework 4.0
-* Rhinoceros 3D 5 SR12 64 bit
+* Rhinoceros 3D 5 SR13 64 bit
 * Grasshopper 0.9.0076
 
 
@@ -30,8 +30,9 @@ Grasshopper plugin for programming ABB, KUKA and UR robots for custom applicatio
 1. Download the _robots.gha_ file from the [latest release](https://github.com/visose/Robots/releases).
 * Open the folder that contains the downloaded file, right click on it, select properties and click on Unblock.
 * Copy or move the file to the Grasshopper components folder. You can find this folder through the Grasshopper menu by clicking on _File, Special Folders, Components Folder_.
-* If you plan on referencing _robots.gha_ in a scripting component and exchange data with other components using the custom parameters of the plugin, you'll need to run the Rhino command _GrasshopperDeveloperSettings_ and disable _"Memory load *.GHA assemblies using COFF byte arrays"_.
-* Restart Rhino or drag robots.gha to the Grasshopper canvas.
+* In the Grasshopper components folder, create a subfolder named _robots_ and place the XML and 3DM files that correspond to one ore more [robot libraries](https://github.com/visose/Robots/tree/master/Libraries).
+* Open Rhino, run the Rhino command _GrasshopperDeveloperSettings_ and disable _"Memory load *.GHA assemblies using COFF byte arrays"_.
+* Restart Rhino and open Grasshopper. There should be a new tab in Grasshopper named _Robots_.
 
 
 ## Adding a custom robot
