@@ -27,10 +27,10 @@ Grasshopper plugin for programming ABB, KUKA and UR robots for custom applicatio
 
 
 ## Installation
-1. Download the _robots.gha_ file from the [latest release](https://github.com/visose/Robots/releases).
-* Open the folder that contains the downloaded file, right click on it, select properties and click on Unblock.
-* Copy or move the file to the Grasshopper components folder. You can find this folder through the Grasshopper menu by clicking on _File, Special Folders, Components Folder_.
-* In the Grasshopper components folder, create a subfolder named _robots_ and place the XML and 3DM files that correspond to one ore more [robot libraries](https://github.com/visose/Robots/tree/master/Libraries).
+1. Download the _robots.gha_ and _robots.dll_ files from the [latest release](https://github.com/visose/Robots/releases).
+* Open the folder that contains the downloaded files, right click on them individually, select properties and click on Unblock.
+* Place the files on the Grasshopper components folder. You can find this folder through the Grasshopper menu by clicking on _File, Special Folders, Components Folder_.
+* In your Windows _Documents_ folder, create a subfolder named _Robots_ and place the XML and 3DM files that correspond to one ore more [robot libraries](https://github.com/visose/Robots/tree/master/Libraries).
 * Open Rhino, run the Rhino command _GrasshopperDeveloperSettings_ and disable _"Memory load *.GHA assemblies using COFF byte arrays"_.
 * Restart Rhino and open Grasshopper. There should be a new tab in Grasshopper named _Robots_.
 
