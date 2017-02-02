@@ -38,6 +38,10 @@ Download | Robot cells included
 :--- | :---
 [uel.xml](https://github.com/visose/Robots/blob/master/Libraries/uel.xml) [uel.3dm](https://github.com/visose/Robots/blob/master/Libraries/uel.3dm) | ABB IRB6620
 
+### Aarhus School Of Architecture
+Download | Robot cells included 
+:--- | :---
+[AarhusSchoolOfArchitecture.xml](https://github.com/visose/Robots/blob/master/Libraries/AarhusSchoolOfArchitecture.xml) [AarhusSchoolOfArchitecture.3dm](https://github.com/visose/Robots/blob/master/Libraries/AarhusSchoolOfArchitecture.3dm) | ABB IRB6620, ABB IRB120
 
 ### Grymsdyke Farm
 Download | Robot cells included 
