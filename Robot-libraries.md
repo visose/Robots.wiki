@@ -43,6 +43,11 @@ Download | Robot cells included
 :--- | :---
 [AarhusSchoolOfArchitecture.xml](https://github.com/visose/Robots/blob/master/Libraries/AarhusSchoolOfArchitecture.xml) [AarhusSchoolOfArchitecture.3dm](https://github.com/visose/Robots/blob/master/Libraries/AarhusSchoolOfArchitecture.3dm) | ABB IRB6620, ABB IRB120
 
+### KU Leuven
+Download | Robot cells included 
+:--- | :---
+[KULeuven.xml](https://github.com/visose/Robots/blob/master/Libraries/KULeuven.xml) [KULeuven.3dm](https://github.com/visose/Robots/blob/master/Libraries/KULeuven.3dm) | ABB IRB120, UR5, UR10
+
 ### Grymsdyke Farm
 Download | Robot cells included 
 :--- | :---
