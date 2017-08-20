@@ -58,3 +58,8 @@ Download | Robot cells included
 Download | Robot cells included 
 :--- | :---
 [nagami.xml](https://github.com/visose/Robots/blob/master/Libraries/nagami.xml) [nagami.3dm](https://github.com/visose/Robots/blob/master/Libraries/nagami.3dm) | ABB IRB4600
+
+### RMIT University - Melbourne
+Download | Robot cells included 
+:--- | :---
+[unimelb.xml](https://github.com/visose/Robots/blob/master/Libraries/unimelb.xml) [unimelb.3dm](https://github.com/visose/Robots/blob/master/Libraries/unimelb.3dm) | ABB IRB1200, ABB IRB120
