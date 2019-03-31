@@ -9,7 +9,7 @@
 * [**How To Use**](https://github.com/visose/Robots/wiki/How-To-Use)
   1. [Grasshopper](https://github.com/visose/Robots/wiki/How-To-Use#grasshopper)
     1. [Parameters](https://github.com/visose/Robots/wiki/How-To-Use#parameters)
-      1. [Target](https://github.com/visose/Robots/wiki/How-To-Use#target)
+      * [Target](https://github.com/visose/Robots/wiki/How-To-Use#target)
       *  [Tool](https://github.com/visose/Robots/wiki/How-To-Use#tool)
       *  [Speed](https://github.com/visose/Robots/wiki/How-To-Use#speed)
       *  [Zone](https://github.com/visose/Robots/wiki/How-To-Use#zone)
