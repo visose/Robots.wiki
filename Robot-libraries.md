@@ -67,4 +67,4 @@ Download | Robot cells included
 ### RMIT University
 Download | Robot cells included 
 :--- | :---
-[unimelb.xml](https://github.com/visose/Robots/blob/master/Libraries/rmit.xml) [unimelb.3dm](https://github.com/visose/Robots/blob/master/Libraries/rmit.3dm) | UR10
+[rmit.xml](https://github.com/visose/Robots/blob/master/Libraries/rmit.xml) [rmit.3dm](https://github.com/visose/Robots/blob/master/Libraries/rmit.3dm) | UR10
