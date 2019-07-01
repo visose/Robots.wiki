@@ -63,3 +63,8 @@ Download | Robot cells included
 Download | Robot cells included 
 :--- | :---
 [unimelb.xml](https://github.com/visose/Robots/blob/master/Libraries/unimelb.xml) [unimelb.3dm](https://github.com/visose/Robots/blob/master/Libraries/unimelb.3dm) | ABB IRB1200, ABB IRB120
+
+### RMIT University
+Download | Robot cells included 
+:--- | :---
+[unimelb.xml](https://github.com/visose/Robots/blob/master/Libraries/rmit.xml) [unimelb.3dm](https://github.com/visose/Robots/blob/master/Libraries/rmit.3dm) | UR10
