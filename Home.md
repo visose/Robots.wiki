@@ -21,9 +21,8 @@ Grasshopper plugin for programming ABB, KUKA and UR robots for custom applicatio
 
 ## Prerequisites
 * Windows 7 or above
-* .NET Framework 4.0
-* Rhinoceros 3D 5 SR13 64 bit
-* Grasshopper 0.9.0076
+* .NET Framework 4.7
+* Rhinoceros 3D version 6.11.18344.20091 or above
 
 
 ## Installation
