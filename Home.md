@@ -5,7 +5,6 @@
 Robots is a Grasshopper plugin for programming and simulating ABB, KUKA, UR and Staubli robots. Special care is taken to have feature parity between all manufacturers and have them behave as similar as possible. The plugin can also be used as a `.NET` library to create robot programs through scripting inside Rhino (using `Python`, `C#` or `VB.NET`). Advanced functionality is only exposed through scripting.
 
 **Navigate this page:**
-1. [Download](#download)
 1. [Prerequisites](#prerequisites)
 1. [Installation](#installation)
 1. [Adding a custom robot](#adding-a-custom-robot)
