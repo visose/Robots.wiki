@@ -28,7 +28,7 @@ Robots is a Grasshopper plugin for programming and simulating ABB, KUKA, UR and 
 1. The robots from the library should appear in a **value list** when you place a `Load Robot System` component.
 
 ## Adding a custom robot
-Visit the [robot libraries](../robot-libraries) section for instructions on how to add your own robot cells.
+Visit the [robot libraries](2.-Robot-libraries) section for instructions on how to add your own robot cells.
 
 ## Coordinate systems
 As with Rhino, the plugin uses a right-handed coordinate system. The main coordinate systems are:
