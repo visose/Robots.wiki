@@ -4,31 +4,35 @@
 
 Robots is a Grasshopper plugin for programming and simulating ABB, KUKA, UR and Staubli robots. Special care is taken to have feature parity between all manufacturers and have them behave as similar as possible. The plugin can also be used as a `.NET` library to create robot programs through scripting inside Rhino (using `Python`, `C#` or `VB.NET`). Advanced functionality is only exposed through scripting.
 
-**Navigate this page:**
-1. [Prerequisites](#prerequisites)
-1. [Installation](#installation)
-1. [Adding a custom robot](#adding-a-custom-robot)
-1. [Coordinate systems](#coordinate-systems)
-1. [Units](#units)
-1. [Uploading to a robot](#uploading-the-program-to-a-robot)
-
 ## Prerequisites
 * Rhinoceros 3D version 7 (Win or Mac)
 * .NET Framework 4.8 in Windows
 
+## Upgrading from an older version
+1. Delete `Robots.gha` and `Robots.dll` from the `Grasshopper Components` folder.
+   > Applies when upgrading from versions older than 1.0.0
+1. The existing libraries in your documents folder will take preference over installed libraries. Check the [robot libraries](Robot-libraries) section.
+   > Applies when upgrading from versions older than 1.1.0
+
 ## Installation
-1. Install in **Rhino 7** using the `_PackageManager` command, search for `Robots`.
-   > If you have an older version, delete `Robots.gha` and `Robots.dll` from the `Grasshopper Components` folder.
-1. Download at least one pair of `XML` and `3DM` files from the [libraries folder](https://github.com/visose/robots/tree/master/libraries). 
-   > You can install multiple libraries.
-1. Place them inside a folder named `Robots` under the OS's `Documents` folder.
-   > In Windows the path will look like `C:\Users\userName\Documents\Robots\RobotLibrary.xml`.<br/>
-   > In Mac the path will look like `HD/Users/userName/Robots/RobotLibrary.xml`.
+1. Install in **Rhino 7** using the `_PackageManager` command, search for `Robots`.   
 1. Restart **Rhino** and open **Grasshopper**. There should be a new tab in **Grasshopper** named `Robots`.
-1. The robots from the library should appear in a **value list** when you place a `Load Robot System` component.
+1. Install a robot library by clicking on the `Libraries` button of a `Load robot system` component.
+   > The robots from the library should appear in a **value list** connected to a `Load robot system` component.
+
+## Workflow
+The basic Grasshopper workflow:
+
+1. Select your robot model using the `Load robot system` component.
+   > Install a robot library if you haven't by clicking on the `Libraries` button.
+1. Define your end effector (TCP, weight, and geometry) using the `Create tool` component.
+1. Create a flat list of targets that define your tool path using the `Create target` component.
+1. Create a robot program connecting your list of targets and robot model to the "Create program" component.
+1. Preview the tool path using the "Simulation" component.
+1. Save the robot program to a file using the "Save program" component. If you're using a UR robot, you can also use the "Remote UR" component to stream the program through a network.
 
 ## Adding a custom robot
-Visit the [robot libraries](2.-Robot-libraries) section for instructions on how to add your own robot cells.
+Visit the [robot libraries](Robot-libraries) section for instructions on how to add your own robot cells.
 
 ## Coordinate systems
 As with Rhino, the plugin uses a right-handed coordinate system. The main coordinate systems are:
