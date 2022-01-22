@@ -1,5 +1,3 @@
-# Parameters
-
 ## Target
 A target defines a robot pose, how to reach it and what to do when it gets there. A tool path is made from list of targets. Besides the pose, targets have following attributes: tool, speed, zone, frame, external axes, and commands.
 
