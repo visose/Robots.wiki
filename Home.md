@@ -69,9 +69,11 @@ The fastest way is to upload the program through a network connection. If you us
 1. If the program is long, or you want to upload multiple files, you can use an FTP client (that supports a secure connection) to upload the program.
 
 #### ABB
-* In the latest version you can use the *Remote* component directly from Grasshopper to upload, load and optionally run the program on the controller. You'll need to install the [Robot Communication Runtime](https://forums.robotstudio.com/discussion/10677/robot-communication-runtime-6-06-01-sp1-is-available-for-download) if you don't have RobotStudio installed.
+**With the Remote component**
+1. You can use the `Remote` component directly from Grasshopper to upload, load and optionally run the program on the controller.
+   > You'll need to install the [Robot Communication Runtime](https://forums.robotstudio.com/discussion/10677/robot-communication-runtime-6-06-01-sp1-is-available-for-download) if you don't have RobotStudio installed.
 
-**Instructions for uploading with Robot Studio**
+**With Robot Studio**
 1. In Grasshopper, use the save program component to create a folder containing the ABB RAPID program.
 1. Install [RobotStudio](http://new.abb.com/products/robotics/robotstudio/downloads) (you can use the free version).
 1. Open RobotStudio and click on "Online" and then "One click connect". 

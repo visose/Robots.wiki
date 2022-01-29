@@ -9,14 +9,14 @@
 
 ### Install a local library
 
-1. Download at least one pair of `XML` and `3DM` files from the [libraries folder](https://github.com/visose/robots/tree/master/libraries). 
+1. Download at least one pair of `XML` and `3DM` files from the [libraries branch](https://github.com/visose/robots/tree/libraries). 
    > You can install multiple libraries.
 1. Place them inside a folder named `Robots` under the OS's `Documents` folder.
    > In Windows the path will look like `C:\Users\userName\Documents\Robots\RobotLibrary.xml`.<br/>
    > In Mac the path will look like `HD/Users/userName/Robots/RobotLibrary.xml`.
 1. The robots from the library should appear in a **value list** when you place a `Load Robot System` component.
 
-[Here](https://github.com/visose/robots/tree/master/libraries) is a list of robot cell libraries with the configuration parameters of the workshop they belong to. If your workshop is not listed below, you can download any of these and modify them to create your own, or you post a message in the discussion section for help.
+[Here](https://github.com/visose/robots/tree/libraries) is a list of robot cell libraries with the configuration parameters of the workshop they belong to. If your workshop is not listed below, you can download any of these and modify them to create your own, or you post a message in the discussion section for help.
 
 ### Editing an online library
 
@@ -26,6 +26,6 @@
 
 ### Publishing an online library
 1. Create or update a library locally as mentioned above.
-2. Clone the Robots repo.
-3. Copy the library `XML` and `3DM` files to the `libraries` folder of the repo.
-4. Commit and create a pull request with the new files or changes.
+2. Clone the `libraries` branch of the Robots repo.
+3. Copy the library `XML` and `3DM` files from the `Documents\Robots` folder to your repo folder.
+4. Commit and create a pull request targeting the `libraries` branch with the new files or changes.
