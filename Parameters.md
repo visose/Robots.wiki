@@ -40,7 +40,8 @@ This parameter defines a tool or end effector mounted to the flange of the robot
 Defines a speed to move towards a target. It's made from multiple variables. The robot will move at the speed of the variable which is the limiting factor. 
 * **Translation speed**: Speed in which the TCP will move world space.  For joint motions, an angular speed is approximated from the translation speed. The default value is 100 mm/s.
 * **Rotation speed**: Speed in which the TCP rotates around its normal and speed at which the normal can change angle (swivel). The default value is PI/2 rad/s.
-* **Axis speed**: Axis/joint speed override for joint motions as a factor (0 to 1) of the maximum speed (used in KUKA and UR). This will only be used for joint motions and external axes.
+* **Translation external**: Translation speed used on external axes.
+* **Rotation external**: Rotation speed used on external axes.
 * **Translation acceleration**: Acceleration of the TCP. Can only be set through scripting. Currently only used in UR robots. The default value is 1000 mm/s². 
 * **Axis acceleration**: Acceleration of the joint. Can only be set through scripting. Currently only used in UR robots. The default value is PI rad/s². 
 
