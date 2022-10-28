@@ -29,3 +29,33 @@
 2. Clone the `libraries` branch of the Robots repo.
 3. Copy the library `XML` and `3DM` files from the `Documents\Robots` folder to your repo folder.
 4. Commit and create a pull request targeting the `libraries` branch with the new files or changes.
+
+### Add a tool
+You can add a tool to the `XML` file using the following format
+```
+<Tool name="ToolName" useController="true" number="1">
+    <Tcp x="0" y="0" z="0" q1="1" q2="0" q3="0" q4="0" />
+    <Mass weight="20" x="5" y="-100" z="100"/>
+</Tool>
+```
+- `useControler`
+  - Is optional, defaults to false when omitted.
+  - Currently does not work with `UR`.
+  - When set to `true`, it will only use values set in the `Tcp` element for the simulation, but the robot program will use an existing variable from the controller with the same name as the tool. The robot program will error if this variable does not exist in the controller.
+- `number`
+  - Is optional, `useController` not needed if this is set.
+  - Currently only works with `KUKA`.
+  - As above, but rather than a variable, it will read from the `TOOL_DATA` array.
+- The `x, y, z` attributes in mass are optional.
+
+Add the tool geometry in the `3DM` file by placing one or more meshes in a layer called `Tool.ToolName`
+
+### Add a frame
+```
+<Frame name="FrameName" useController="true" number="1">
+    <Base x="0" y="0" z="0" q1="1" q2="0" q3="0" q4="0" />
+    <Coupling group="0" mechanism="0" />
+</Frame>
+```
+- See above for the `useController` and `number` elements.
+- The `Coupling` element is optional and not needed if the frame is static.
