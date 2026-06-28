@@ -1,23 +1,30 @@
-This project was started at [B-made](https://www.ucl.ac.uk/bartlett/about-us/our-resources/b-made-bartlett-workshops), the workshop of The Bartlett School of Architecture, for students, researchers, and academics to have a free and open source tool for the programming and simulation of industrial robots.
+Robots started at [B-made](https://www.ucl.ac.uk/bartlett/about-us/our-resources/b-made-bartlett-workshops), the workshop of The Bartlett School of Architecture, as a free and open source tool for students, researchers, and practitioners working with industrial robots.
 
-We encourage anyone to use this tool if they find it useful. Check the wiki on how to add your own robot models, or partner with us if you are an organization looking for [commercial support](https://visose.com/robots).
+VISOSE maintains Robots as an open source project. Community questions are welcome in [GitHub Discussions](https://github.com/visose/Robots/discussions). Organizations that need implementation help, robot library work, or ongoing support can use [commercial support](https://visose.com/robots).
 
-Be advised that we offer no responsibility for any damage caused while using this software. Industrial robots are dangerous, keep safety in mind at all times.
+## Safety
 
-## Credits
+Industrial robots are dangerous. Robots provides offline programming, checking, simulation, and code generation tools, but it cannot guarantee that a real robot cell is safe.
 
-### Contributors
-* Icon design by Vincent Huyghe
-* Additional icons by Ryan Luke Johns
+Always review generated code, validate it on the controller, run first tests at reduced speed, and follow the safety procedures for the specific robot cell.
 
-### Open source
-This project contains code based on these open source projects:
+The software is provided without responsibility for damage, injury, or production loss caused by its use.
 
-* [UR kinematics](https://github.com/ros-industrial/universal_robot/blob/indigo-devel/ur_kinematics/src/ur_kin.cpp)
-* [Spherical wrist kinematics](https://github.com/whitegreen/KinematikJava)
-* [Matrix to axis angles](http://www.euclideanspace.com/maths/geometry/rotations/conversions/matrixToAngle)
-* [Sphere from 4 surface points](http://stackoverflow.com/questions/13600739/calculate-centre-of-sphere-whose-surface-contains-4-points-c)
-* [Proper lerp between 3D rotations](http://www.grasshopper3d.com/group/lobster/forum/topics/lobster-reloaded)
+## Additional credits
+
+- Robot logo and original v1 icon set by Vincent Huyghe.
+- Additional v1 icon work by Ryan Luke Johns.
+
+## Open source references
+
+Robots contains code or algorithms based on these open source and public references:
+
+- [UR kinematics](https://github.com/ros-industrial/universal_robot/blob/indigo-devel/ur_kinematics/src/ur_kin.cpp)
+- [Spherical wrist kinematics](https://github.com/whitegreen/KinematikJava)
+- [Matrix to axis angles](http://www.euclideanspace.com/maths/geometry/rotations/conversions/matrixToAngle)
+- [Sphere from 4 surface points](http://stackoverflow.com/questions/13600739/calculate-centre-of-sphere-whose-surface-contains-4-points-c)
+- [Proper lerp between 3D rotations](http://www.grasshopper3d.com/group/lobster/forum/topics/lobster-reloaded)
 
 ## License
-[MIT License](https://github.com/visose/Robots/blob/master/LICENSE)
+
+Robots is released under the [MIT License](https://github.com/visose/Robots/blob/master/LICENSE).
