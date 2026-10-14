@@ -1,10 +1,10 @@
-This page lists robot arm definitions in the public libraries. Many libraries describe setups at workshops and institutions, so the same model can appear in more than one library.
+These tables list the robot models and external mechanisms available in the public libraries. Libraries often represent setups at workshops and institutions, so the same model may appear in several.
 
-The table groups entries by their exact manufacturer and model names in the XML. Cell-specific variants and differently named definitions remain separate. Tracks, positioners, and tools are not included.
+You can [install any of these libraries](Robot-libraries#install-an-online-library) from Grasshopper.
 
-Manufacturer labels follow the XML, including legacy classifications. An entry here does not imply full controller support. See [Manufacturer support](Manufacturer-support) for supported features, and [Robot libraries](Robot-libraries) to install a library or create a missing model.
+If your robot model isn't listed, you can add it yourself by creating a library for a [supported manufacturer](Manufacturer-support). The [robot library guide](Robot-libraries#xml-structure) explains the kinematic data and meshes you need.
 
-**65 model definitions in 43 libraries.** Source: [libraries branch snapshot](https://github.com/visose/Robots/tree/ee26e71cf73cfaac140bcdd14b5885e2c91bddae).
+## Robot models
 
 | Robot model | Libraries |
 | --- | --- |
@@ -73,3 +73,26 @@ Manufacturer labels follow the XML, including legacy classifications. An entry h
 | Universal Robots UR3e | UniversalRobot |
 | Universal Robots UR5 | KU Leuven, TUDelft, UniversalRobot |
 | Universal Robots UR5e | CITA, UniversalRobot |
+
+## External mechanisms
+
+External-axis support varies by manufacturer. See [Manufacturer support](Manufacturer-support#external-axes-and-multi-robot-programs) for limitations.
+
+| Mechanism | Type | Libraries |
+| --- | --- | --- |
+| ABB ABB-PENN | Track | Penn |
+| ABB Gudel | Track | ETH |
+| ABB IRBT2005 | Track | Seville |
+| ABB IRBT6004 | Track | CRR |
+| ABB MTD-250 | Positioner | CITA, Innsbruck |
+| ABB MU100 | Custom | Nagami |
+| KUKA DKP-400 | Positioner | Bartlett, Taiwan Tech |
+| KUKA Extrusion-Factor | Custom | RWTH |
+| KUKA KL1000-2 | Track | Bartlett |
+| KUKA KL4000 | Track | Create |
+| KUKA KL40001CA | Track | KIT-DDF |
+| KUKA KP1-V500 | Positioner | AA |
+| KUKA KPF1-V500-V1 | Positioner | Create |
+| KUKA KUKA-UCLA | Track | MIT Sim |
+
+<!-- Library snapshot: ee26e71cf73cfaac140bcdd14b5885e2c91bddae -->
