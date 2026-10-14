@@ -25,6 +25,7 @@ If you already have Robots installed, use [Workflow guide](Workflow-guide). It e
 | Look up targets, tools, speeds, zones, frames, programs, and parameters | [Parameters](Parameters) |
 | Understand animation, fly-by zones, duration estimates, and collision checks | [Simulation](Simulation) |
 | Work with supported robot brands and controller-specific limitations | [Manufacturer support](Manufacturer-support) |
+| Find available robot models and the libraries containing them | [Robot models](Robot-models) |
 | Create or edit robot, tool, frame, display mesh, and collision mesh libraries | [Robot libraries](Robot-libraries) |
 | Save, transfer, upload, or run generated programs | [Uploading programs](Uploading-programs) |
 | Use Robots from .NET, Rhino scripts, or custom plugins | [Scripting](Scripting) |

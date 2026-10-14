@@ -1,5 +1,7 @@
 Robot libraries define the robot cells, tools, frames, meshes, and IO names that appear in the `Load Robot System`, `Load Tool`, and `Load Frame` components.
 
+See [Robot models](Robot-models) for the available robot arms and the libraries containing them.
+
 A library is a pair of files with the same base name:
 
 - `LibraryName.xml`: robot systems, tools, frames, IO names, controller metadata, and kinematic data.

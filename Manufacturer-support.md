@@ -2,6 +2,8 @@ Robots supports several robot manufacturers, but support does not mean every con
 
 `Create Program` should report unsupported combinations as errors before code is saved or uploaded.
 
+See [Robot models](Robot-models) for the robot arms available in the public libraries.
+
 ## Summary
 
 | Manufacturer | Code output | Remote Connection | Notes |

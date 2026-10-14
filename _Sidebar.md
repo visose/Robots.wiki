@@ -6,6 +6,7 @@
 - [Parameters](Parameters)
 - [Simulation](Simulation)
 - [Manufacturer support](Manufacturer-support)
+- [Robot models](Robot-models)
 - [Robot libraries](Robot-libraries)
 - [Uploading programs](Uploading-programs)
 - [Scripting](Scripting)
