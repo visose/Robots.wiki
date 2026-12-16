@@ -1,124 +1,86 @@
-This guide describes how to build a practical Robots Grasshopper definition. It is not a complete component reference; for individual components, see [Components](Components).
+Use this guide when moving from the [two-target example](Getting-started#first-grasshopper-program) to a definition for your cell. The example below follows a tool from a known starting pose, along a workpiece, and back out.
 
-## Shape of a Good Definition
+## Organize the definition
 
-A robust definition usually has these zones:
+Keep the robot setup, workpiece geometry, target lists, program checks, and output in separate groups on the canvas. Put panels on **Warnings** and **Errors**. Disable **Save Program** while editing. Use a **Button** for each of **Upload**, **Play**, and **Pause** on **Remote Connection**. Leaving a toggle on can repeat the action when an upstream input changes.
 
-1. **Cell setup**: load the robot system and define the base placement for the current Rhino model.
-1. **Process data**: create or import planes, curves, meshes, fixture geometry, and process parameters.
-1. **Robot attributes**: define tools, frames, speeds, zones, commands, and external axes.
-1. **Targets**: create target lists or toolpaths.
-1. **Program check**: create the program and inspect warnings and errors.
-1. **Review**: simulate, inspect solved joints, check collisions, and review generated code.
-1. **Output**: save files or use remote upload where supported.
+## 1. Load the robot system
 
-Keeping those zones separate makes it easier to see whether a problem belongs to geometry, robot setup, target construction, postprocessor support, or controller transfer.
+Use [Load Robot System](Components#load-robot-system) to choose the entire cell. A standalone arm and the same arm on a track have different target requirements. Check the selected library, controller variant, base location, and [units](Core-concepts#units).
 
-## 1. Load the Robot System
+Find the exact [library and system name](Robot-models). Use **Base** to place the whole installation. Correct errors in reusable dimensions and joint directions in the [library](Robot-libraries).
 
-Use `Load Robot System` once for the robot cell.
+## 2. Define the tool
 
-The `Name` input selects a library entry. The `Base` input places the whole system in the current Rhino model. Do not use `Base` to patch incorrect robot library data; fix reusable kinematic and mesh facts in the library instead.
+Use **Create Tool** or **Load Tool**. Check that the tool center point (TCP) is measured from the flange, with the intended orientation. Add the tool mass, center of mass, and geometry. Use **Deconstruct Tool** to inspect both display and collision meshes.
 
-Use the `Libraries` button to install online libraries or inspect local overrides. See [Robot libraries](Robot-libraries) for library search order, override rules, and file conventions.
+If the controller stores the tool, verify its [name or number](Manufacturer-support#tools-and-frames) and compare the modeled TCP with the controller data.
 
-## 2. Define the Tool
+## 3. Build the target sequence
 
-Use `Load Tool` for tools that belong in the shared robot library. Use `Create Tool` for definition-local tools, temporary tools, or tools driven by Rhino geometry.
+Each target describes the move **into** it. To follow a straight line from A to B, set **Linear** on B. Changing the motion on A affects how the robot approaches A.
 
-At minimum, a tool needs a TCP. Add weight and centroid when payload matters for generated controller code. Add preview meshes only when they help read the file. Library tools can also define collision meshes; `Create Tool` currently supplies display geometry from Grasshopper.
+| Stage | Target choice | What to inspect |
+| --- | --- | --- |
+| Start | Joint target with known joint values | Arm posture, external axes, and starting tool. |
+| Approach | Joint or Cartesian target | Clearance along the entire approach, especially for joint motion. |
+| Work path | Ordered Cartesian targets | TCP orientation, intermediate reach, speed, and blending. |
+| Retreat | Linear motion where the TCP must follow a straight exit | Clearance from the part and fixtures. |
+| End | Known joint pose | Final posture and the next operation's starting conditions. |
 
-If the real controller already has tool data, use controller-managed tools in the library XML. See [Manufacturer support](Manufacturer-support#tools-and-frames) for controller-managed tool and frame support.
+Join the stages in order with **Merge**. Check the result as a list. Separate Grasshopper branches can create separate programs. Flatten only where the branches belong to the same sequence.
 
-## 3. Build Targets Intentionally
+## 4. Set speeds, zones, and commands
 
-Targets are the most important objects in a Robots definition.
+Share one [speed](Parameters#speed-parameter) among targets that use the same settings. Use a separate speed for the work path if needed. A translation setting alone cannot determine the duration of a move with significant rotation.
 
-Use joint targets for home, start, and recovery poses. They are unambiguous and make the beginning of a program easier to verify.
+Use a zero [zone](Parameters#zone-parameter) where the robot must reach the point. A nonzero zone can round a corner. Adding a command does not force a stop. For example, if a gripper action must occur at the pickup pose, review both the pickup zone and the posted command timing.
 
-Use Cartesian targets for drawn paths and process geometry. Cartesian targets are convenient, but they still need inverse kinematics. If a pose has several valid joint solutions, previous joints and configuration flags influence which solution is chosen.
+## 5. Check frames and external axes
 
-Prefer this pattern for process paths:
+If the workpiece geometry is already in world coordinates, keep the default frame unless you first convert the target planes to local coordinates. For a fixture on a positioner, define a [coupled frame](Parameters#coupled-frames) and inspect its movement.
 
-1. Joint home or safe start target.
-1. Approach target.
-1. Process targets.
-1. Retreat target.
-1. Joint safe end target.
+Supply a numeric value for each external axis at every target, even when the axis stays still. Check the order and direction in the [library](Robot-libraries#robot-system). A track normally uses millimeters and a rotary positioner uses radians. Test a pose with [Kinematics](Components#kinematics) before combining the complete sequence.
 
-Avoid putting commands on targets that you expect to fly through. Robots treats command-bearing targets as stop points so command timing is not hidden inside blended motion.
+## 6. Create the program
 
-## 4. Add Speeds and Zones
+Connect **Robot System** to [Create Program](Components#create-program) first. The number of **Targets** inputs follows the number of mechanical groups. For one arm with a track or a positioner, use a single list and set the external axes on its targets.
 
-Create shared `Speed` and `Zone` values when many targets should use the same behavior. This keeps generated code cleaner than repeatedly casting the same numbers or strings.
+Fix the first issue in **Errors** and recompute. Review **Warnings** about the starting pose, configuration, payload, timing, and controller names. See [Troubleshooting](Troubleshooting#create-program-has-errors).
 
-Use stop zones for targets where precision, tool actions, or operator synchronization matter. Use nonzero zones for continuous motion where exact target contact is not required.
+### Coordinate two robots
 
-Acceleration settings belong to speed data and generated controller code; they do not turn the preview into a dynamic simulation. See [Speed Parameter](Parameters#speed-parameter) and [Simulation](Simulation) for the exact behavior.
+For example, install **AA** and select `AA-KR60_KR30`. The first arm has a positioner. The second has no external mechanism. Feed each arm its own list, with corresponding targets at the same index.
 
-## 5. Use Frames and External Axes Only When They Mean Something
+| Step | Targets 1 · group 0 | Targets 2 · group 1 |
+| --- | --- | --- |
+| 0 | KR60 start and positioner angle | KR30 start |
+| 1 | KR60 approach and positioner angle | KR30 approach |
+| 2 | KR60 work pose and positioner angle | KR30 work pose |
 
-Frames are useful for work coordinates, fixtures, tables, and mechanisms. Static frames do not need coupling. Coupled frames should be used only when the work coordinate system moves with an external mechanism or coordinated robot.
+**Create Program** expands toolpaths into targets before comparing counts. A toolpath with three targets on one input can pair with three individual targets on the other. Two branches on one input won’t assign targets to different robots. Check the [controller’s coordination support](Manufacturer-support#external-axes-and-multi-robot-programs) before choosing a system.
 
-External axes must match the robot system. If the system expects external values, targets need the right number of values for kinematics, simulation, collision checking, and code generation.
+## 7. Simulate and inspect
 
-For advanced scripting workflows, custom external-axis output strings can be supplied for code generation, but numeric external-axis values are still needed for simulation.
+Move a slider from 0 to 1 on **Time** with **Normalized** on. Watch the wrist, elbow, tool, and any moving mechanisms. Connect **Simple Trail** to the simulation's **Program** output to see the TCP trace.
 
-## 6. Create the Program
+Use **Deconstruct Program Targets** to inspect the solved joints, planes, configurations, and step times. If a section takes longer than expected, look at rotation and joint travel as well as the distance between points.
 
-`Create Program` is the checkpoint before simulation and generated code. Keep the `Warnings` and `Errors` outputs visible in the definition, then use [Program Parameter](Parameters#program-parameter) as the detailed validation reference.
+## 8. Choose collision pairs
 
-For multi-robot systems, `Create Program` adds one target/toolpath input per mechanical group. Keep target counts aligned across groups unless the cell and postprocessor explicitly support the pattern.
+Use [Check Collisions](Simulation#collision-checking) with explicit sets. Test the tool against the arm, the arm and tool against fixtures, and any moving positioner or track against the relevant geometry. Each check compares one set against the other. Include **Environment** in a set when testing stock or fixtures.
 
-## 7. Simulate and Inspect
+## 9. Save or upload
 
-Use `Program Simulation` after `Create Program`.
+Check the [controller-specific restrictions](Manufacturer-support). Use [Program Files](Components#program-files) to preview paths and contents, including auxiliary files. Save to a dedicated folder with **Save Program** and review the full export.
 
-Start with normalized time from `0` to `1` to scrub the whole program. Use the solved planes, joint rotations, current target index, and errors to understand where motion fails.
+Read [Saving and uploading](Uploading-programs) before enabling remote actions. On a UR connection to a plain host, **Upload can start motion immediately**.
 
-Use `Deconstruct Program Targets` when you need a table or custom visualization of solved target data. Use `Kinematics` when you want immediate pose feedback before creating a full program.
+## Pre-controller checklist
 
-Simulation is useful for geometry, sequence, reach, sampling, fly-by previews, and many programming mistakes. See [Simulation](Simulation) for the scope and controller behaviors it does not model.
-
-## 8. Check Collisions Where It Matters
-
-Use `Check Collisions` after the program can simulate.
-
-Collision checking compares two sets of posed meshes. Mesh order follows `Program Simulation`. If a library defines collision meshes, they are used internally while keeping the same index order.
-
-Keep collision checks targeted. Checking every mesh against every other mesh is usually noisy and slow. Typical checks include:
-
-- tool against robot links,
-- tool against fixture or stock,
-- robot links against environment,
-- external mechanism against robot or environment.
-
-Treat a clear collision result as one useful check, not a safety certificate.
-
-## 9. Save or Upload
-
-Use `Save Program` when generated code is ready to inspect and transfer. Use `Remote Connection` only for supported manufacturers and only when the controller/network setup is understood.
-
-Always review generated code before running it. If you edit generated files manually, Robots can no longer check those edits.
-
-## Pre-Controller Checklist
-
-Before sending anything to a real robot:
-
-- `Create Program` has no errors.
-- All warnings have been reviewed and accepted.
-- The first target and recovery target are safe and understandable.
-- The selected tool and frame match the real controller setup.
-- Speeds and zones are appropriate for first tests.
-- Simulation reaches the expected poses.
-- Collision checks cover the relevant robot, tool, fixture, and environment geometry.
-- Generated code has been reviewed for the selected controller.
-- First physical run will happen at reduced speed with normal cell safety procedures.
-
-## Where To Go Next
-
-- [Core concepts](Core-concepts): object model and terminology.
-- [Components](Components): component-specific behavior.
-- [Simulation](Simulation): simulation, fly-by zones, timing limits, and collision checking.
-- [Manufacturer support](Manufacturer-support): controller-specific support and limitations.
-- [Troubleshooting](Troubleshooting): common failures and how to narrow them down.
+- [ ] The robot, base, tool, frame, and axis conventions match the cell.
+- [ ] The target order, start and end poses, and recovery procedure have been reviewed.
+- [ ] Errors are resolved and each warning is understood.
+- [ ] The simulated path and collision checks cover the intended geometry.
+- [ ] Controller names, I/O, speeds, zones, commands, and files have been checked.
+- [ ] The program will be validated under the cell's commissioning procedure.

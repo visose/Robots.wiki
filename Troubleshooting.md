@@ -1,156 +1,132 @@
-This page lists common Robots failure modes and where to look first. If a problem happens while generating code, start at `Create Program`: it is the main validation boundary and should report errors before unsafe or misleading code is emitted.
+Start with the first component that reports a problem. Disable **Save Program** and **Remote Connection** while you investigate. Try the [two-target example](Getting-started#first-grasshopper-program) to separate an installation issue from a problem in your definition.
 
-## Robots Tab Is Missing
+| Symptom | Where to start |
+| --- | --- |
+| Plug-in or component missing | [Missing tab](#robots-tab-is-missing) · [Missing features](#missing-features-after-an-update) · [Component ID conflict](#component-id-conflict) · [Assembly dialog](#sample-opens-with-an-assembly-dialog) |
+| Unknown system or missing geometry | [Libraries](#robot-library-does-not-appear) · [Meshes](#robot-loads-but-meshes-are-missing) |
+| Unexpected program or pose | [Errors](#create-program-has-errors) · [Warnings](#create-program-has-warnings) · [Wrong pose](#cartesian-target-solves-to-the-wrong-pose) |
+| Playback or collisions | [Animation](#program-simulation-does-not-animate) · [Collision results](#collision-results-look-wrong) |
+| Export or transfer problem | [Missing code or files](#generated-code-is-missing) · [Custom Code paths](#custom-code-rejects-the-tree) · [Controller setup](#generated-code-does-not-match-the-controller-setup) · [Remote upload](#remote-upload-does-not-work) |
 
-Check:
+## Robots tab is missing
 
-1. Rhino 8 is installed.
-1. Robots was installed through `_PackageManager`.
-1. Rhino was restarted after installation.
-1. Old manual `Robots.gha` or `Robots.dll` copies were removed from the Grasshopper `Components` folder.
+Run `_PackageManager` in the Rhino version you’re using. Check that Robots is installed there. Restart Rhino and run `_Grasshopper` to open Grasshopper 1. For supported Rhino versions, see [Getting started](Getting-started).
 
-If a Grasshopper file was created with an older version, obsolete components may load but fail immediately with a replacement message. Replace them with the current component named in the message.
+## Missing features after an update
 
-## Sample Opens With an Assembly Dialog
+**Program Files**, **Collision Point**, **Collision Time**, and **What's New in Robots** require Robots 2.5.0. Check the installed version in Package Manager. If you use both Rhino 8 and Rhino 9, check each installation separately. Restart Rhino after an update.
 
-If Rhino shows an assembly-not-found dialog while opening a sample, close the dialog and let the file finish loading. Grasshopper should repair the reference after the Robots package is loaded.
+If the version is correct but an older component still loads, check for duplicate installations below. If a script or plug-in stopped working, see the [.NET migration guide](Scripting#migrating-scripts-and-plug-ins-to-250).
 
-If the file still fails, restart Rhino after installing Robots and reopen the sample.
+## Component ID conflict
 
-## Robot Library Does Not Appear
+Grasshopper found the same component twice. Compare the full assembly paths before moving any files. Two shortened paths in the dialog can look identical even when the folders differ.
 
-Check:
+- If the paths **differ**, check Grasshopper’s Components folder for a manual copy alongside the Package Manager installation. Keep one installation. See [Upgrading from older versions](Getting-started#upgrading-from-older-versions).
+- If both paths **match**, check how the assembly is loaded. For a local build, point `RHINO_PACKAGE_DIRS` at one build output folder. Grasshopper discovers `Robots.gha` there automatically. Remove any extra launch step that loads it again.
 
-- The XML and 3DM files have the same base file name.
-- Local libraries are in the local Robots folder.
-- The library XML has valid syntax.
-- The robot system, tool, or frame name exists in the XML.
-- The library manager is not showing an unexpected `Local override`.
+Restart Rhino and check the Robots tab before reopening your definition.
 
-Local libraries override downloaded libraries with the same file name. If you expected the online copy, remove or rename the local XML and 3DM pair.
+## Sample opens with an assembly dialog
 
-See [Robot libraries](Robot-libraries) for the XML and 3DM conventions.
+Check which assembly Rhino reports. Let the file finish loading and look for missing components or wires. If Robots components are missing, check the installation, restart Rhino, and reopen a fresh copy of the sample. If a component is marked obsolete, read its replacement message and verify the connections. Keep the original file until the copy works.
 
-## Robot Loads but Meshes Are Missing
+## Robot library does not appear
 
-Check:
+1. Check [Robot models](Robot-models) for both names. **Libraries** lists libraries, while the connected list shows systems. For example, install **UniversalRobot** and select **UR10**.
+2. Click **Libraries** on **Load Robot System**, then **Refresh**. Confirm the library is installed for this Rhino version. Right-click the connected list and choose **Refresh** to update the names.
+3. For a local copy, check the selected folder, matching file names, and XML syntax. A local XML overrides the complete downloaded library of the same name.
+4. Check the system's `name` and see [updates for older libraries](Robot-models#updating-older-libraries). If a single system fails, check joint numbers, limits, and mechanism groups in its XML.
 
-- The XML `model` value matches the 3DM layer name.
-- The mechanism parent layer uses the expected pattern, such as `RobotArm.ABB.IRB120`.
-- Child layers are named `0`, `1`, `2`, and so on.
-- Geometry is mesh geometry, not blocks, curves, surfaces, or unrelated Rhino objects.
+## Robot loads but meshes are missing
 
-Collision meshes are optional. If collision mesh layers are absent, display meshes are used for collision checking.
+Locate the XML that actually loaded. A local override also needs its own matching 3DM. If a downloaded 3DM is missing, refresh **Libraries** and install the pair again.
 
-## Create Program Has Errors
+Open the matching 3DM and compare the [layer names](Robot-libraries#3dm-mesh-layers) with the XML. For example, `RobotArm.ABB.IRB120` has child layers `0` for the base, then `1` through `6` for the links. Check that the objects are meshes. A library tool called `Gripper` needs a `Tool.Gripper` layer.
 
-Errors mean generated code is unavailable or should not be used.
+Check the [known mesh issues](Robot-models#known-mesh-issues) for EHU-UPV and JakaMiniCobo. In **Kinematics**, enable **Display Geometry**. In C#, check whether the model was loaded with `loadMeshes: false` or parsed without a 3DM document.
 
-Common causes:
+## Create Program has errors
 
-- A Cartesian target is unreachable.
-- A target is outside joint limits.
-- A target is near a singularity or has no valid configuration.
-- External-axis values are missing or have the wrong count.
-- A frame coupling is invalid for the selected robot system.
-- A motion type is unsupported by the selected manufacturer.
-- A command cannot be represented by the postprocessor.
-- A controller-managed Fanuc tool or frame is missing its number.
-- The program name or generated identifier is invalid for the controller.
+Read **Errors** from the top. Note the target index and robot group, then inspect that target and the move from the previous one.
 
-Use `Program Simulation`, `Deconstruct Program Targets`, and the target index reported by the error to narrow the problem down.
+| Error concerns | What to check |
+| --- | --- |
+| Target counts | Use [one input per group](Workflow-guide#coordinate-two-robots). Compare counts after expanding toolpaths. Separate branches can produce separate programs. |
+| Joint count | Put each complete set of [joint values](Parameters#joints-parameter) on one line, separated by commas. Supply external axes separately. |
+| First target | Supply a joint target if the solver needs a known starting posture. |
+| Unreachable target or joint limit | Check [units](Core-concepts#units), full plane orientation, TCP, base, and frame. Test the pose in **Kinematics** with the previous joints. |
+| Singularity or configuration change | Inspect the approach and intermediate poses. Two reachable endpoints can have an unreachable linear move between them. |
+| External axes or coupling | Verify count, order, units, and [frame indexes](Parameters#coupled-frames). |
+| Too many samples | Check geometry scale and [step sizes](Simulation#step-sizes). A step given in meters where mm are expected can require 1,000 times as many samples. |
+| Unsupported motion, command, or file split | Check the [selected postprocessor](Manufacturer-support), including any override. |
+| Name or I/O error | Check the [identifier rules](Parameters#shared-conventions), controller references, and [channel mapping](Robot-libraries#io-names). |
 
-## Create Program Has Warnings
+## Create Program has warnings
 
-Start from the warning text reported by `Create Program`, then compare it with the checked-program behavior in [Program Parameter](Parameters#program-parameter).
+A warning can accompany valid code. Read it before using the program.
 
-Common warnings include:
+- **First target changed to a joint target** means the solver converted a Cartesian starting plane into a joint pose. Check the resulting posture or provide the intended joints explicitly.
+- **Default tool or speed** means the program is using the built-in settings. Check the target inputs and any reference targets.
+- **Fly-by or command timing** means the path may miss the nominal point or a command may execute away from it. Check the zone and [blend behavior](Simulation#fly-by-zones).
+- **Payload, speed, or acceleration** warnings call for checking the tool data, axis limits, and expected duration against the cell.
 
-- The first target was changed to a safer motion form.
-- A configuration change was detected.
-- A speed limit changed the expected duration.
-- Acceleration settings make velocity-only timing optimistic.
-- Target data was cleaned or normalized.
+## Cartesian target solves to the wrong pose
 
-Warnings are part of the review process. Do not hide them just because code was generated.
+Compare the desired and solved TCP planes, including their axes. Check whether the work frame or tool offset was applied twice. If the TCP is correct but the elbow or wrist is unexpected, inspect **Previous Joints** and **Configuration**. An unset configuration and an explicit zero select different behaviors. See [Cartesian configuration](Parameters#cartesian-configuration).
 
-## Cartesian Target Solves to the Wrong Pose
+- If the position is **off by a factor of 1,000**, check the [controller pose units](Components#get-plane). UR and Franka use meters for XYZ in controller poses.
+- If **angles differ after conversion**, compare the reconstructed axes. Several angle sets can describe the same plane.
+- If the **pose changed after upgrading**, review the [2.5.0 orientation and UR flange corrections](Getting-started#moving-to-250) before regenerating files.
 
-Check:
+## Program Simulation does not animate
 
-- The target plane orientation, not only its origin.
-- The previous target or previous joints.
-- Explicit configuration flags.
-- Whether a joint target would be clearer for that pose.
-- Whether the robot is near a singularity or joint wrap boundary.
+Use the **Program** from **Create Program**. Check the duration, move **Time** between 0 and 1 with **Normalized** on, and look at the output **Time**. A stationary program with zero duration has no motion to play. Changing the program or the input time resets playback.
 
-Many robots can reach the same TCP plane with several joint configurations. The solver needs context to choose among them.
+If **Collision Time** supplies **Time**, it will be empty when no clash was found. Reconnect the slider. For a trail, connect **Simple Trail** to the simulation’s **Program** output. **Custom Code** cannot be animated.
 
-## Program Simulation Does Not Animate
+## Collision results look wrong
 
-Check:
+| Symptom | What to check |
+| --- | --- |
+| **Both collision sets need geometry** | The default pair includes the tool. The default tool has no mesh. Supply a modeled tool or [choose sets with geometry](Simulation#check-the-ur10-against-a-table). |
+| A fixture seems to be ignored | Connecting **Environment** adds a mesh. Include its index, `-1`, in one set. The separate **Environment Plane** input controls [where it sits](Simulation#environment-mesh). |
+| A visible clash is missed | Compare the sets with **System Meshes**. Confirm the collision meshes have faces and align with the display meshes. Try smaller [linear and angular steps](Simulation#step-sizes). |
+| The simulated pose differs from the clash | **Collision Time** is in seconds. Turn **Normalized** off and use the [same original program](Simulation#inspect-a-clash) for both components. |
 
-- The input is a checked `Program`, not custom code.
-- `Create Program` has no blocking errors.
-- `Time` is in the expected range.
-- `Normalized` is true if you want `Time` to run from `0` to `1`.
-- You are using the pass-through `Program` output from `Program Simulation` for downstream visualization such as `Simple Trail`.
+## Generated code is missing
 
-Custom-code programs cannot be simulated because Robots no longer has target-level motion data after the code is replaced.
+1. If **Code** is empty, generation may have failed even if you have a **Program**. Read [Errors](#create-program-has-errors) and check the component’s runtime messages.
+2. If the **file count differs from the branch count**, remember that each branch is an editable section. Some sections share a file, and some files are generated separately. Preview the export with [Program Files](Components#program-files).
+3. If the **files are missing on disk**, give [Save Program](Uploading-programs#save-program) a writable folder and check for a subfolder named after the program. **Program Files** only previews the export.
 
-## Collision Results Look Wrong
+## Custom Code rejects the tree
 
-Check:
+Start with the original **Program** and **Code** outputs of **Create Program**. Pass them directly to [Custom Code](Components#custom-code) before adding edits. If that works, compare the tree paths and branch count before and after each edit.
 
-- Mesh indices match the `Program Simulation` mesh order.
-- The environment mesh is included as the last mesh when supplied.
-- `Environment Plane` is `-1` for static world geometry.
-- Collision groups are not accidentally testing unrelated parts.
-- Step sizes are small enough for the geometry and motion.
-- Collision meshes are not too simplified or misaligned.
+For multiple groups, preserve the group and section indexes, including any empty branches. Flattening, simplifying paths, or removing empty branches can lose required sections. If the input program already contains custom code, make all edits upstream of a single **Custom Code** component.
 
-Collision checking is sampled. A clear result is useful, but it is not proof that a real cell is safe.
+## Remote upload does not work
 
-## Generated Code Is Missing
+Check the [address format and action](Uploading-programs) before retrying. **Upload to a plain UR host can execute a program immediately.** Review the component's runtime message and **Log** to distinguish connection, transfer, loading, and execution failures.
 
-Generated code is only available when `Create Program` completes without errors. Check the `Errors` output first.
+- **ABB** · Check the [Windows helper and PC SDK](Uploading-programs#abb), controller IP, and task name. Confirm whether the log reports a copy or a load.
+- **UR** · For file transfer use [an SFTP address](Uploading-programs#ur). Check that the remote directory exists and the dashboard confirmed the intended file.
+- **Franka Emika** · Check the [SSH address](Uploading-programs#franka-emika) of the Python host. Upload again if the destination changed or an earlier upload failed.
 
-Also check whether the program was replaced by `Custom Code`. Custom-code programs carry text through the Robots pipeline but cannot be checked or simulated as normal target-based programs.
+For other manufacturers, save the files and transfer them through the controller's normal workflow.
 
-## Remote Upload Does Not Work
+## Generated code does not match the controller setup
 
-Check:
+Check the system and controller variant, tool and frame names or numbers, I/O mapping, and any postprocessor override. Compare the generated files with [manufacturer support](Manufacturer-support). If you changed text after generation, the simulation still describes the original targets.
 
-- The manufacturer supports `Remote Connection`.
-- The controller IP or SFTP URL is correct.
-- The controller is reachable from the computer running Rhino.
-- The controller is in the required remote or external-control mode.
-- Required vendor runtime software is installed.
-- The `Log` output from `Remote Connection` shows the failing step.
+## Asking for help
 
-Remote support exists for ABB, UR, and Franka Emika. Other manufacturers should use `Save Program` and the controller's normal transfer workflow.
+Use [GitHub Discussions](https://github.com/visose/Robots/discussions) for questions or [GitHub Issues](https://github.com/visose/Robots/issues) for a reproducible bug. Follow the [support guide](https://github.com/visose/Robots/blob/master/.github/SUPPORT.md) and include the following details.
 
-## Generated Code Does Not Match the Controller Setup
+- Robots version, operating system, and Rhino or .NET version.
+- Library, system name, controller variant, and any local overrides.
+- Exact error or warning, the affected target index, and what you expected.
+- The smallest definition or script that reproduces the issue.
 
-Check:
-
-- The selected robot library matches the physical robot and controller.
-- Tool and frame numbers match controller-managed data.
-- IO numbers or names match the controller IO map.
-- Program name and file names are valid for the controller.
-- The selected manufacturer supports the motion type, commands, external axes, and multi-file behavior you are using.
-
-See [Manufacturer support](Manufacturer-support) for controller-specific notes.
-
-## Asking for Help
-
-When asking in GitHub Discussions, include:
-
-- Robots version.
-- Rhino version and operating system.
-- Robot manufacturer, model, and controller.
-- The exact error or warning text.
-- Whether the issue happens before `Create Program`, during simulation, during code generation, or on the real controller.
-- A minimal Grasshopper file or screenshot when possible.
-
-Do not include controller passwords, private IP ranges that matter, license keys, or proprietary production code in public issues.
+Disable all remote actions and saving before sharing a definition. Remove credentials, private addresses, client data, and production code.

@@ -1,247 +1,224 @@
-This page explains the user-facing Robots Grasshopper components. Grasshopper already shows each component's exact input and output names, nicknames, access type, and short descriptions. This reference focuses on workflow role, non-obvious behavior, and links to the typed Robots [parameters](Parameters) used by the components.
-
-For the recommended order of components in a real definition, see [Workflow guide](Workflow-guide). For failures and error messages, see [Troubleshooting](Troubleshooting).
+Right-click a Robots component and choose **Help** to jump to its entry. See [Parameters](Parameters) for the types of data you can connect and [Troubleshooting](Troubleshooting) for common errors.
 
 ## Main workflow
 
-Most definitions follow this chain:
+[Load Robot System](#load-robot-system) + [Create Target](#create-target) → [Create Program](#create-program) → [Program Simulation](#program-simulation)
 
-`Load Robot System` -> `Create Tool` or `Load Tool` -> `Create Target` -> `Create Program` -> `Program Simulation` -> `Save Program`
+Try the [two-target example](Getting-started#first-grasshopper-program) or follow the [workflow guide](Workflow-guide) for a complete cell.
 
-Add frames, commands, collision checks, remote upload, or scripting-only objects only when the cell needs them. See [Core concepts](Core-concepts) for the robot programming model behind these components.
+| Task | Components |
+| --- | --- |
+| Set up the cell | [Load Tool](#load-tool) · [Create Tool](#create-tool) · [Load Frame](#load-frame) · [Create Frame](#create-frame) |
+| Define a move | [Create Target](#create-target) · [Create Speed](#create-speed) · [Commands](#commands) |
+| Inspect a pose or path | [Kinematics](#kinematics) · [Deconstruct Program Targets](#deconstruct-program-targets) · [Simple Trail](#simple-trail) · [Check Collisions](#check-collisions) |
+| Convert controller data | [Get Plane](#get-plane) · [From Plane](#from-plane) · [Degrees To Radians](#degrees-to-radians) |
+| Edit or export | [Custom Code](#custom-code) · [Program Files](#program-files) · [Save Program](#save-program) · [Remote Connection](#remote-connection) |
 
 ## Robot systems and library data
 
 <a id="load-robot-system"></a>
 ### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/LoadRobotSystem.png" width="32" height="32" alt=""> Load Robot System
 
-Loads a [Robot System](Parameters#robot-system-parameter) from the installed robot libraries.
+Click **Libraries** to install a [robot library](Robot-libraries), then select the system in the connected list. [Look up the names](Robot-models) if the system and arm have different names. **Base** places the entire system in the Rhino model.
 
-Use this once per robot cell. The `Base` input places the loaded system in the Rhino model; it is not library calibration data and should not be used to compensate for a wrong XML definition.
-
-The `Libraries` button opens the library manager. The generated library value list is kept beside the component and removed with it. See [Robot libraries](Robot-libraries) for local override behavior and library file conventions.
+Leave **Post Processor** empty to use the system's default. Removing the component also removes its generated list if no other component uses it.
 
 <a id="load-tool"></a>
 ### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/LoadTool.png" width="32" height="32" alt=""> Load Tool
 
-Loads a [Tool](Parameters#tool-parameter) from the robot libraries.
-
-Use this when the tool should be shared across files or maintained in XML/3DM. Library tools can include TCP, weight, centroid, display mesh, and optional collision mesh data.
-
-Use `Create Tool` instead when the tool is local to one Grasshopper definition or depends on geometry in the Rhino file.
+Loads a shared [tool](Parameters#tool-parameter) from a library. Use [Deconstruct Tool](#deconstruct-tool) to inspect its tool center point (TCP), payload, meshes, and controller settings.
 
 <a id="load-frame"></a>
 ### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/LoadFrame.png" width="32" height="32" alt=""> Load Frame
 
-Loads a [Frame](Parameters#frame-parameter) from the robot libraries.
-
-Use this for named work planes that are shared across definitions or controller-managed frames. Use `Create Frame` when the frame is part of the current definition.
+Loads a named [frame](Parameters#frame-parameter) from a library. Use this for work planes shared between definitions or referenced by name or number on the controller.
 
 ## Targets, tools, speeds, and frames
 
 <a id="create-target"></a>
 ### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/CreateTarget.png" width="32" height="32" alt=""> Create Target
 
-Creates or modifies a [Target](Parameters#target-parameter).
+Right-click to choose **Cartesian Target** for a plane or **Joint Target** for [joint values](Parameters#joints-parameter). Show only the inputs you need. A Cartesian target defaults to **Joint** motion. For a straight move from A to B, enable **Motion Input** on B and select **Linear**.
 
-Right-click the component to switch between Cartesian and joint targets and to add optional inputs. A connected reference target can provide fallback values: if an optional input is absent, the new target can keep the corresponding tool, speed, zone, frame, command, external axes, or motion data from the reference target.
-
-The most common pattern is to connect a plane list, then add `Tool`, `Speed`, and `Zone` inputs only when those attributes need to vary. Use joint targets for unambiguous home, start, and recovery poses.
+To edit an existing [target](Parameters#target-parameter), enable **Target Input** and connect it there. Hide the inputs whose values you want to keep. For example, a hidden **Speed** inherits the reference speed. Showing **Speed** and leaving it empty resets it to the default. Hide **Plane** or **Joints** if the reference already supplies the desired pose.
 
 <a id="deconstruct-target"></a>
 ### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/DeconstructTarget.png" width="32" height="32" alt=""> Deconstruct Target
 
-Extracts selected values from a [Target](Parameters#target-parameter).
-
-Right-click the component to choose outputs. Outputs that do not apply to the target type may remain empty; for example, a joint target has joints but no Cartesian plane.
+Right-click to select which properties of a [target](Parameters#target-parameter) to extract. A joint target has no input plane. To see its solved pose, use [Kinematics](#kinematics) or [Deconstruct Program Targets](#deconstruct-program-targets).
 
 <a id="create-tool"></a>
 ### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/CreateTool.png" width="32" height="32" alt=""> Create Tool
 
-Creates a [Tool](Parameters#tool-parameter) in the Grasshopper definition.
+Supply the [tool](Parameters#tool-parameter) **TCP** plane relative to the flange, **Weight** in kg, **Centroid** for the center of mass, and an optional **Mesh**. For **Calibration**, supply four flange planes recorded with the tip at the same fixed point and the flange in different orientations.
 
-The optional four-plane calibration computes a TCP from four flange orientations around the same physical point. The mesh input is preview geometry stored in the Grasshopper file; library-defined tools can also provide separate collision meshes through the 3DM layer convention.
+The preview mesh also serves as the collision mesh. Use a [library tool](Robot-libraries#tool-meshes) to supply separate collision geometry.
+
+<a id="deconstruct-tool"></a>
+### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/DeconstructTool.png" width="32" height="32" alt=""> Deconstruct Tool
+
+Extracts **Name**, **TCP**, **Weight**, **Centroid**, **Mesh**, **Collision Mesh**, **Use Controller**, and **Number** from a [tool](Parameters#tool-parameter). **Number** is empty if no controller number was specified. If the two mesh outputs are identical, check whether a separate collision mesh was supplied.
 
 <a id="create-speed"></a>
 ### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/CreateSpeedAccel.png" width="32" height="32" alt=""> Create Speed
 
-Creates a [Speed](Parameters#speed-parameter).
-
-Use one shared speed object when many targets should refer to the same controller speed. Translation and rotation speeds affect checking, duration estimates, and generated code. Acceleration values are posted only by manufacturers that support them and are otherwise used for warnings about optimistic velocity-only timing.
+Set TCP translation in mm/s and rotation in rad/s. External axes have separate limits. Connect the same [speed](Parameters#speed-parameter) to targets that share settings. Controller support for acceleration varies. The simulation estimates motion time from velocity limits.
 
 <a id="create-frame"></a>
 ### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/CreateFrame.png" width="32" height="32" alt=""> Create Frame
 
-Creates a [Frame](Parameters#frame-parameter) or work plane.
-
-For static frames, leave coupling at `-1`. Use coupling when the frame moves with an external mechanism or coordinated robot. The mechanical group selects the group that owns the moving object; the mechanism index selects the coupled mechanism inside that group.
+Defines a [work plane](Parameters#frame-parameter). For a fixed frame, leave both coupling inputs at `-1`. For a moving frame, set **Coupled Mechanical Group** and **Coupled Mechanism** to the zero-based indexes of the external mechanism. To follow another robot in a coordinated system, set its group and leave the mechanism at `-1`.
 
 <a id="deconstruct-toolpath"></a>
 ### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/DeconstructToolpath.png" width="32" height="32" alt=""> Deconstruct Toolpath
 
-Extracts targets from a [Toolpath](Parameters#toolpath-parameter).
-
-Use this to inspect or reuse targets after combining lists, passing toolpaths through parameters, or splitting a multi-step definition.
+Returns the ordered [targets](Parameters#target-parameter) in a [toolpath](Parameters#toolpath-parameter). Use this to check the order after combining several paths.
 
 ## Programs, simulation, and checking
 
 <a id="create-program"></a>
 ### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/CreateProgramVariable.png" width="32" height="32" alt=""> Create Program
 
-Creates, checks, and generates code for a [Program](Parameters#program-parameter).
+Connect **Robot System** first, then supply the ordered targets or toolpaths. For [multiple groups](Workflow-guide#coordinate-two-robots), use **Targets 1**, **Targets 2**, and so on. Once toolpaths expand, the groups need equal target counts. Matching indexes form one coordinated step.
 
-This is the main validation boundary in Grasshopper. See [Program Parameter](Parameters#program-parameter) for the checked inputs, outputs, and warning/error behavior.
+Read **Errors** and **Warnings** first. **Step Size** sets the sampling distance for Cartesian motion in mm. It is independent of the [collision step sizes](Simulation#step-sizes).
 
-For multi-robot systems, the component adds one target/toolpath input per mechanical group. `Step Size` controls how finely linear motion is sampled for checking and simulation; smaller values are more accurate and slower.
+- Connect **Program** to simulation, collision checks, or export components.
+- Use **Code** to [edit sections](#custom-code). Each branch holds lines of text for one section.
+- Use [Program Files](#program-files) to preview the complete export.
+
+See [Program Parameter](Parameters#program-parameter) for naming, initialization commands, and file splits.
 
 <a id="program-simulation"></a>
 ### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/Simulation.png" width="32" height="32" alt=""> Program Simulation
 
-Animates a checked [Program](Parameters#program-parameter).
-
-When `Normalized` is true, `Time` runs from `0` to `1` across the program duration. The output `Program` is a pass-through carrying the current simulation state, which visualization components such as `Simple Trail` can use.
-
-For what simulation includes and excludes, see [Simulation](Simulation).
+With **Normalized** on, move **Time** from `0` to `1`. Turn it off to specify seconds. The **Time** output always reports seconds. Use **Index** to find the current target, **Plane** and **Joint Rotations** to inspect the pose, and **System Meshes** to identify collision pairs. Pass the **Program** output to [Simple Trail](#simple-trail). See [Simulation](Simulation) for timing assumptions.
 
 <a id="check-collisions"></a>
 ### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/CheckCollisions.png" width="32" height="32" alt=""> Check Collisions
 
-Checks two sets of posed meshes from a [Program](Parameters#program-parameter).
+Compares **First Set** against **Second Set** at sampled poses. With both inputs empty, only the first group’s tool and fourth arm link are compared. A tool needs a mesh for this check. Use indexes from **System Meshes** on **Program Simulation**. Connecting **Environment** adds a final mesh (`-1`). Include it in a set to test it.
 
-Collision groups use the same mesh order as `Program Simulation`; an optional environment mesh is appended at the end. Library collision meshes are used internally when present, while preserving the display mesh index order.
+**Environment Plane** is a separate input. Its default `-1` fixes the mesh in world space.
 
-Use the environment plane when the environment mesh is attached to a moving mechanism. Use `-1` for static world geometry. See [Simulation](Simulation).
+**Collision Point** marks the approximate clash location and **Collision Time** reports the first sampled clash in seconds. See [Simulation](Simulation#collision-checking) for examples, playback instructions, and sampling limits.
+
+<a id="-program-files"></a>
+### Program Files
+
+Connect **Program** from **Create Program** or **Custom Code** to preview what [Save Program](#save-program) will write. Connect a panel to each output. **Names** lists paths relative to the save folder. **Contents** lists the full text at each matching index. No files are written.
+
+For example, an ABB program with no file splits combines two **Code** branches in one module and adds a `.pgf` file. A UR program wraps the script in a `.urp` file. To edit the script, change the **Code** tree before passing it to [Custom Code](#custom-code).
 
 <a id="save-program"></a>
 ### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/SaveProgram.png" width="32" height="32" alt=""> Save Program
 
-Writes generated controller code from a [Program](Parameters#program-parameter) to a folder.
-
-Save only after `Create Program` has generated code and the warnings and errors have been reviewed. If you manually edit saved code, Robots can no longer check or simulate those edits.
+Writes controller files to **Folder** each time the component runs with a valid program and folder. Files with the same names can be overwritten. Keep manual edits in a separate folder. See [Saving and uploading](Uploading-programs#save-program).
 
 <a id="remote-connection"></a>
 ### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/Remote.png" width="32" height="32" alt=""> Remote Connection
 
-Uploads, starts, or pauses supported controller programs over the network.
-
-Remote support is manufacturer-specific. ABB, UR, and Franka Emika have remote workflows; other manufacturers should use `Save Program` and the controller's normal transfer workflow.
-
-For UR, a plain IP streams through the secondary client interface, while an `sftp://` URL uses SFTP upload and dashboard loading. See [Uploading programs](Uploading-programs) and [Manufacturer support](Manufacturer-support).
+Sends **Upload**, **Play**, and **Pause** requests to supported ABB, UR, and Franka systems. **Uploading to a plain UR host can start motion immediately.** Check [what each action does](Uploading-programs) before connecting any triggers.
 
 <a id="custom-code"></a>
 ### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/CustomCode.png" width="32" height="32" alt=""> Custom Code
 
-Replaces generated program code with custom manufacturer-specific text.
+1. Connect the original **Program** from **Create Program**. It must have generated code.
+2. Edit the **Code** tree and connect it to **Code** on **Custom Code**. Keep one branch per section, in order.
+3. Send the resulting **Program** to [Program Files](#program-files) or [Save Program](#save-program).
 
-Use this only when you need Robots to carry a program object through Grasshopper after replacing the generated code. Programs with custom code cannot be simulated because Robots no longer has a target-level model of the motion.
+For multiple groups, preserve the original group and section paths, **including empty branches**. The last two indexes are the group and section, both starting at zero. For example, `{0;0;1}` is the second section of the first group. `{0;1;0}` starts the second group. Keep the shared prefix and avoid flattening the tree.
+
+Make all edits before this component. A program with custom code cannot be passed through **Custom Code** again, simulated, or checked for collisions. The original simulation only describes the original targets.
 
 <a id="deconstruct-program-targets"></a>
 ### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/DeconstructProgramTargets.png" width="32" height="32" alt=""> Deconstruct Program Targets
 
-Exposes calculated simulation data from a checked [Program](Parameters#program-parameter).
-
-Use it for diagnostics, custom visualization, and comparing solved planes or joints against source targets. It is not a code-generation component.
+Returns solved values, which can differ from the inputs. **Planes** and **Joints** have one branch per group and target. **Configuration** and **Delta Time** have one branch per group, with one item per target. Use **Delta Time** to find the slowest step in seconds.
 
 <a id="simple-trail"></a>
 ### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/DrawSimpleTrail.png" width="32" height="32" alt=""> Simple Trail
 
-Draws a TCP trail from the current simulation state.
-
-Connect the pass-through `Program` output from `Program Simulation`, not the original `Create Program` output. Select the mechanical group when simulating multi-group systems.
+Draws a TCP trail as the simulation advances. Connect the **Program** output of **Program Simulation** and select the zero-based **Mechanical Group** to trace.
 
 ## Kinematics and conversion utilities
 
 <a id="kinematics"></a>
 ### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/Kinematics.png" width="32" height="32" alt=""> Kinematics
 
-Solves one [Target](Parameters#target-parameter) per robot for a [Robot System](Parameters#robot-system-parameter).
+Solves one target per robot without creating a program. Supply **Previous Joints** as one set per robot or a single combined set to guide solution selection. Enable **Display Geometry** to see the posed meshes. Leave it off when you only need joints, planes, and errors.
 
-Use this when you need immediate kinematic feedback without creating a full program. Previous joints help choose among multiple inverse-kinematic solutions. Enable `Display Geometry` only when posed meshes are needed, because mesh posing is heavier than solving joints and planes.
+If a target fails, the component withholds all poses for that solution. Read the solver message on the affected branch of **Errors**.
 
 <a id="get-plane"></a>
 ### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/GetPlane.png" width="32" height="32" alt=""> Get Plane
 
-Converts robot position and orientation numbers to a plane.
+Converts controller pose numbers to a plane in millimeters. The first three values are X, Y, Z. **Robot System** determines their units and the remaining values.
 
-Supplying a robot system selects the manufacturer-specific orientation convention. Without one, the orientation is interpreted as a quaternion.
+| System | XYZ | Orientation after XYZ |
+| --- | --- | --- |
+| No system or ABB | mm | Quaternion `qw, qx, qy, qz` |
+| Franka Emika | m | Quaternion `qw, qx, qy, qz` |
+| Universal Robots | m | Rotation vector `rx, ry, rz` in radians |
+| Doosan, FANUC, igus, JAKA, KUKA, Stäubli | mm | Three Euler angles in degrees, in the selected system's order |
+
+For example, the UR pose `0.5, 0, 0, 0, 0, 0` places the origin at X = 500 mm. Supply the six values as a list of numbers.
 
 <a id="from-plane"></a>
 ### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/FromPlane.png" width="32" height="32" alt=""> From Plane
 
-Converts a plane to robot position and orientation numbers.
-
-Supplying a robot system selects the manufacturer-specific orientation convention, such as ABB quaternions, KUKA Euler angles in degrees, or UR axis angles in radians.
+Uses the [same pose formats as Get Plane](#get-plane) in reverse. Connect the same robot system to both components. Several sets of angles can describe the same orientation, so compare the planes and their axes after a round trip.
 
 <a id="degrees-to-radians"></a>
 ### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/DegreesToRadians.png" width="32" height="32" alt=""> Degrees To Radians
 
-Converts manufacturer-specific joint degrees to Robots joint radians.
-
-This is not always the same as applying a plain degree-to-radian conversion, because the selected robot system can define axis sign and external-axis conventions.
+Converts controller joint readings in axis order to the selected robot system's internal conventions. This accounts for manufacturer-specific signs and offsets. Supply rotary angles in degrees. Track positions stay in millimeters. Choose the correct mechanical group for multi-robot cells.
 
 ## Commands
 
-Command components output typed [Command](Parameters#command-parameter) values. Connect commands to `Create Target` when they should run at a target, or to `Create Program` initialization commands when they should run before motion starts.
+Connect a [command](Parameters#command-parameter) to **Create Target** to run it at that target, or to **Init Commands** on **Create Program** to run it before motion. Check [command support and I/O numbering](Manufacturer-support#commands-and-io) for your controller.
 
 <a id="custom-command"></a>
 ### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/CustomCommand.png" width="32" height="32" alt=""> Custom Command
 
-Creates a command from manufacturer-specific code and optional declaration/setup text.
-
-Use `Manufacturer` to limit where the command applies, or `All` for code that should be emitted by every postprocessor. A custom command must contain code, declaration text, or both.
+Provide **Code**, **Declaration**, or both. Select a **Manufacturer** or leave `All` to use the text across manufacturers. Robots inserts your controller-specific text without translating it.
 
 <a id="group-command"></a>
 ### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/Group.png" width="32" height="32" alt=""> Group Command
 
-Combines several commands into one command value.
-
-Use this when one target or one program initializer should carry multiple command actions.
+Combines a list of commands into one value. For example, attach a digital output change followed by a wait to one target.
 
 <a id="message"></a>
 ### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/Message.png" width="32" height="32" alt=""> Message
 
-Creates a pendant message command.
-
-Message behavior is controller-specific. Treat it as an operator-facing hint, not as a synchronization or safety mechanism.
+Requests a message for the operator. Where and how it appears depends on the controller.
 
 <a id="pulse-do"></a>
 ### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/PulseDO.png" width="32" height="32" alt=""> Pulse DO
 
-Pulses a digital output for a fixed duration in seconds.
-
-Use this for simple gripper or fixture actions only when the output mapping and pulse duration are known for the cell.
+Pulses the selected digital output for **Time** seconds. The default is `0.2` seconds.
 
 <a id="set-ao"></a>
 ### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/SetAO.png" width="32" height="32" alt=""> Set AO
 
-Sets an analog output.
-
-The valid value range and physical meaning are controller and cell dependent.
+Sets the selected analog output. Check the range and units configured on the controller.
 
 <a id="set-do"></a>
 ### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/SetDO.png" width="32" height="32" alt=""> Set DO
 
-Sets a digital output to true or false.
-
-Confirm the controller output mapping before running on hardware.
+Sets the selected digital output to true or false. Verify the output mapping in the library.
 
 <a id="stop-program"></a>
 ### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/Stop.png" width="32" height="32" alt=""> Stop Program
 
-Creates a stop/pause command that waits for operator action before continuing.
-
-Controller behavior and pendant prompts vary by manufacturer.
+Inserts the controller's stop or pause instruction where supported. The behavior and the action needed to resume depend on the controller.
 
 <a id="wait"></a>
 ### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/Wait.png" width="32" height="32" alt=""> Wait
 
-Waits for a fixed duration in seconds.
-
-Use explicit waits sparingly. If the robot is waiting for equipment, a digital input or controller-side handshake is usually clearer than a fixed delay.
+Adds a delay in seconds. For equipment with a completion signal, consider [Wait DI](#wait-di).
 
 <a id="wait-di"></a>
 ### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/WaitDI.png" width="32" height="32" alt=""> Wait DI
 
-Waits until a digital input is on.
-
-Confirm the input number against the controller IO map before running on hardware.
+Waits for the selected digital input to turn on. Simulation cannot predict how long the signal will take.

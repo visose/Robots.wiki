@@ -1,132 +1,106 @@
-Robots supports several robot manufacturers, but support does not mean every controller feature is available for every brand. The common workflow is shared, while generated code, motion types, commands, external axes, controller-managed tools, frames, and remote upload vary by manufacturer.
+Use [Robot models](Robot-models) to find the arm and library. Use this page to check what its built-in postprocessor can generate. A custom **Post Processor** can change these capabilities.
 
-`Create Program` should report unsupported combinations as errors before code is saved or uploaded.
-
-See [Robot models](Robot-models) for the robot arms available in the public libraries.
+[Output files](#summary) · [Motions](#motion-support) · [Commands and I/O](#commands-and-io) · [Tools and frames](#tools-and-frames) · [External axes](#external-axes-and-multi-robot-programs)
 
 ## Summary
 
-| Manufacturer | Code output | Remote Connection | Notes |
+| Manufacturer | Saved output | File splitting | [Remote Connection](Uploading-programs) |
 | --- | --- | --- | --- |
-| ABB | RAPID | Yes | ABB remote uses a helper process and ABB communication runtime. OmniCore uses `.modx` output. |
-| KUKA | KRL | No | Controller-managed tool support. |
-| UR | URScript / UR program upload | Yes | UR-only Process motion posts as `movep`. Remote supports secondary client and SFTP/dashboard workflows. |
-| Staubli | VAL3 | No | Some coordinated, external-axis, and frame-coupling workflows are unsupported. |
-| Franka Emika | Python/frankx workflow | Yes | Remote upload is available. Multi-file programs are not supported. |
-| Doosan | DRL | No | Uses Doosan program output; transfer through controller workflow. |
-| Fanuc | LS-style output | No | Controller-managed tool/frame support. Multi-robot and external axes are unsupported. |
-| Igus | Igus program output | No | Multi-robot, external axes, declarations, and multiple custom tools are limited. |
-| Jaka | Jaka script output | No | Multi-robot, external axes, and command declarations are unsupported. |
+| [ABB](#abb) | RAPID `.pgf` and `.mod` or `.modx` | Yes | Windows helper, one task. [2.4.6 warning](Uploading-programs#remote-connection-in-246) |
+| [KUKA](#kuka) | KRL `.SRC` and `.DAT` | Yes | No |
+| [Universal Robots](#ur) | URScript in a `.urp` file | No | [Immediate execution or SFTP](Uploading-programs#ur) |
+| [Stäubli](#staubli) | VAL3 `.pjx`, `.dtx`, `.pgx` | Yes | No |
+| [Franka Emika](#franka-emika) | Python `.py` | No | SSH to a host running the Python environment |
+| [Doosan](#doosan) | DRL `.drl` | Yes | No |
+| [FANUC](#fanuc) | `.LS` | Yes | No |
+| [igus](#igus) | XML | Yes | No |
+| [JAKA](#jaka) | `.jks` | Sections in one file | No |
 
-This table is a practical guide, not a substitute for checking the generated code on the real controller.
+**File splitting** means the postprocessor accepts **Multi-File Indices**. Even without splits, one program can produce several files, such as a source file and a data file. Keep the full set together. [Program Files](Components#program-files) previews the actual output.
 
-## Motion Support
+## Motion support
 
-Robots has three Cartesian motion types:
+A joint target specifies the arm posture. For a [Cartesian target](Parameters#motion-types), **Joint** moves in joint space and **Linear** interpolates the TCP path. Two postprocessors also accept **Process**.
 
-- `Joint`
-- `Linear`
-- `Process`
-
-`Process` is currently UR-only and posts as `movep`. Other manufacturers reject it during program creation. UR Process motion also rejects time-based speed.
-
-Joint targets and Cartesian `Joint`/`Linear` motions are the normal cross-manufacturer path, subject to each postprocessor's limitations.
+- **URScript** posts `movep`. A Process target cannot use a timed speed.
+- **Franky** groups consecutive Process targets into one continuous motion. Keep the same tool and place commands outside the sequence. The default Franka postprocessor, **Frankx**, rejects Process.
 
 ## Commands and IO
 
-Built-in command components cover messages, waits, stop, digital outputs, analog outputs, digital-input waits, command grouping, and custom code.
+The table covers [built-in commands](Components#commands). A **Message** that becomes a comment appears only in the generated code. **Group Command** combines actions, each of which still needs controller support.
 
-Command support is manufacturer-specific. Some manufacturers support command code but not declarations. Some commands are unavailable for some brands. `Create Program` reports an unsupported command instead of silently dropping it.
+| Manufacturer | Message | Set DO | Pulse DO | Set AO | Wait DI | Wait | Stop Program |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| ABB | Yes | Yes | Yes | Yes | Yes | Yes | Stop |
+| KUKA | Comment | Yes | Yes | Yes | Yes | Yes | Halt |
+| UR | Log | Yes | Yes | Yes | Yes | Yes | Pause |
+| Stäubli | Yes | Yes | No | Yes | Yes | Yes | No |
+| Franka Emika | Print | No | No | No | No | Yes | No |
+| Doosan | Log | Yes | Yes | Yes | Yes | Yes | Wait for nudge |
+| FANUC | Yes | Yes | Yes | Yes | Yes | Yes | Abort |
+| igus | Comment | Yes | Yes | No | No | Yes | Stop |
+| JAKA | Print | Yes | No | Yes | Yes | Yes | Pause |
 
-Named IO can be defined in robot library XML. Controller IO numbering is supported only where Robots knows the manufacturer's numbering convention.
+An I/O input normally selects a zero-based entry in the corresponding [XML list](Robot-libraries#io-names). For example, `DO = 0` selects the first digital output. Empty entries are unavailable. KUKA also supports `useControllerNumbering="true"`, where the first channel is `1`. Verify the generated channel against the controller, especially when the postprocessor uses positions in a list.
 
-## Tools and Frames
+## Tools and frames
 
-Tools and frames can be defined directly in Grasshopper or loaded from libraries.
+Model the TCP and work plane even when the controller stores the actual data. A controller reference does not update the simulation with the controller's calibration.
 
-Some manufacturers can refer to controller-managed tool or frame data:
+| Controller | How to reference stored data |
+| --- | --- |
+| ABB | Set `useController="true"` and supply the tool or work object name. |
+| KUKA | Use a name or a positive tool or base number. Numbered references use `TOOL_DATA` and `BASE_DATA`. |
+| Doosan | Reference the TCP by name. Frames can use a name or a number. |
+| FANUC | Supply a positive number for each controller tool (UT) or frame (UF). A name alone is insufficient. |
 
-- KUKA controller tools can read from `TOOL_DATA`.
-- Fanuc controller tools are posted as user tools (`UT`) and require a tool number.
-- Fanuc controller frames are posted as user frames (`UF`) and require a frame number.
+See [library tools](Robot-libraries#tools) and [frames](Robot-libraries#frames) for the XML attributes. Check the posted references when using a different controller or custom postprocessor.
 
-Library XML can store controller-managed flags and numbers. See [Robot libraries](Robot-libraries).
+## External axes and multi-robot programs
 
-## External Axes and Multi-Robot Programs
+ABB and KUKA can generate programs with external axes and multiple mechanical groups. Provide [one target list per group](Workflow-guide#coordinate-two-robots), with matching target counts. Supply one numeric value per external axis at every target. Controller-specific text from a script cannot replace these numbers in the simulation.
 
-External axes and coordinated robot systems are among the most manufacturer-dependent features.
-
-The program check rejects unsupported combinations. For example, Fanuc, Igus, and Jaka reject external axes in the current postprocessors; Staubli rejects external axes and coordinated robots; some manufacturers also reject multi-file or multi-robot output.
-
-When working with external axes, keep numeric external values available for simulation even if a script supplies custom controller-specific output strings.
+The other built-in postprocessors reject external mechanisms. A redundant joint in an arm is a different case. See [Joints Parameter](Parameters#joints-parameter).
 
 ## ABB
 
-ABB programs are generated as RAPID.
+RAPID supports six arm joints and up to six external axes per group. Set `controller="OmniCore"` in the system XML for `.modx` modules. Other controllers use `.mod`. [Remote upload](Uploading-programs#abb) targets only `T_ROB1`, even when file generation supports more groups.
 
-ABB remote upload is available on Windows through a helper process and ABB communication runtime. If no IP address is supplied, Robots asks the helper to use the first discovered controller. Supplying an IP is clearer when more than one controller is visible.
-
-ABB remote upload currently targets one RAPID task, `T_ROB1`.
+The scripting command `SpeedProportionalAO` applies to Cartesian linear targets. A group can use one such command. Keep its sequence inside one file.
 
 ## KUKA
 
-KUKA programs are generated as KRL.
-
-KUKA controllers commonly use Windows file shares or vendor workflows for transfer. Robots does not currently provide KUKA remote upload through `Remote Connection`.
+Keep each group's `.SRC` and `.DAT` files together. Review tool, base, and I/O indexes before transferring them. A **Message** becomes a KRL comment and won’t prompt an operator.
 
 ## UR
 
-UR programs are generated as URScript or uploaded through the UR remote workflow.
+**Save Program** creates a `.urp` file containing the script. In **Remote Connection**, **Upload** to a plain host sends the script for immediate execution. An SFTP address selects the file transfer and load workflow. Read [UR remote behavior](Uploading-programs#ur) before using either.
 
-UR has two remote modes:
+<a id="staubli"></a>
+## Stäubli
 
-- A plain IP streams through the secondary client interface and supports play/pause.
-- An `sftp://` URL uploads a `.urp` file through SFTP and loads it through the dashboard interface.
-
-UR is the only manufacturer currently supporting `Process` motion in Robots.
-
-## Staubli
-
-Staubli programs are generated as VAL3.
-
-Some VAL3 names are length-constrained, and the postprocessor reports naming errors when generated identifiers are too long. Coordinated robots, external axes, and frame coupling are not supported in the current Staubli output.
+VAL3 requires a combined program and mechanical group name shorter than 16 characters. Attribute names have additional length limits. Coordinated robots, external axes, and coupled frames are unsupported.
 
 ## Franka Emika
 
-Franka Emika output uses the Python/frankx workflow.
-
-Remote upload is supported. Multi-file programs are not supported.
+The default Python output uses **Frankx**. To select **Franky**, set `postProcessor="FrankyPostProcessor"` on the robot system in a local library. Use the matching Python environment. Franky rejects nonzero zones, time-based speeds, nonzero tool weight, and controller-managed tools and frames.
 
 ## Doosan
 
-Doosan programs are generated as DRL.
+DRL supports timed moves. Check the chosen TCP, work coordinate references, and I/O settings in the generated `.drl` files.
 
-Use `Save Program` and transfer through the controller or vendor workflow expected for the robot.
+## FANUC
 
-## Fanuc
+The postprocessor supports one robot without external axes. **Stop Program** emits `ABORT`. Check the user tool and user frame numbers against the controller.
 
-Fanuc output uses controller-style user tools and frames when requested. See [Tools and Frames](#tools-and-frames) for controller-managed numbering.
+## igus
 
-The current Fanuc postprocessor rejects multi-robot programs and external axes.
+The XML output supports one robot and at most one custom tool. Controller frames and command declarations are unsupported. A **Message** is a comment.
 
-## Igus
+## JAKA
 
-Igus output supports the basic target and command workflow, but has stricter limitations than the larger industrial-controller postprocessors.
+The JKS postprocessor supports one robot. Split indices create submodules inside the same generated file. It rejects controller frames and command declarations. I/O indexes `0` and `1` use the first bank. Index `2` selects channel `0` of the second bank.
 
-The current Igus postprocessor rejects multi-robot programs, external axes, and command declarations. It also supports only one custom tool.
+## Before running code
 
-## Jaka
-
-Jaka output supports the basic target and command workflow.
-
-The current Jaka postprocessor rejects multi-robot programs, external axes, and command declarations.
-
-## Before Running Code
-
-Regardless of manufacturer:
-
-- Review `Create Program` warnings and errors.
-- Review the generated code in the controller language.
-- Confirm tools, frames, IO, program names, and file locations.
-- Run first tests at reduced speed.
-- Use the controller's normal safety and validation process.
+Resolve **Errors**, review **Warnings**, and inspect the generated files. Check the names, frames, tools, axis conventions, and I/O against the cell. Follow the controller's validation and commissioning procedure.

@@ -1,76 +1,74 @@
-Robots is a Rhino and Grasshopper toolkit for offline industrial-robot programming. The core loop is simple: load a robot system, define the objects used by the job, create targets, build a program, review warnings and errors, simulate, then save or upload controller code.
-
-This page is the map. Detailed behavior for `Target`, `Speed`, `Zone`, `Frame`, `Tool`, `Program`, and the other typed objects lives in [Parameters](Parameters). Component-specific workflow notes live in [Components](Components).
+A target describes where the robot should go and how it should get there. A robot system describes the machine that will make the move. **Create Program** combines the two, checks the motion, and generates text for the selected controller.
 
 ## Program flow
 
-1. Load a [Robot System](Parameters#robot-system-parameter) from a library.
-1. Define or load the [Tool](Parameters#tool-parameter), [Frame](Parameters#frame-parameter), [Speed](Parameters#speed-parameter), [Zone](Parameters#zone-parameter), and [Command](Parameters#command-parameter) values needed by the job.
-1. Create [Targets](Parameters#target-parameter) or [Toolpaths](Parameters#toolpath-parameter).
-1. Create a [Program](Parameters#program-parameter) from the robot system and target data.
-1. Review warnings and errors.
-1. Simulate motion and, when needed, check collisions.
-1. Save or upload generated controller code.
+1. Choose a [robot system](Parameters#robot-system-parameter) and place it in the model.
+2. Define the tool and work frame. Build the [targets](Parameters#target-parameter) in motion order.
+3. Give **Create Program** the system and one ordered target list per mechanical group.
+4. Resolve errors, review warnings, and inspect the [simulation](Simulation). Run collision checks separately.
+5. Review the [controller files](Manufacturer-support) before [saving or transferring](Uploading-programs) them.
 
-The same model is used from Grasshopper, Rhino scripts, and .NET applications.
+Try the same UR10 path in [Grasshopper](Getting-started#first-grasshopper-program) or [C#](Scripting#run-the-example).
 
 ## Units
 
-Grasshopper inputs and generated program data use fixed units, regardless of the Rhino document unit system.
+Robots interprets Grasshopper geometry and API values in fixed units. Changing the Rhino document units does not convert values at the Robots inputs. A point with X = 2 represents 2 mm. Scale geometry in meters by 1,000 before supplying it to Robots.
 
-| Quantity | Unit |
-| --- | --- |
-| Length | Millimeters |
-| Angle | Radians |
-| Weight | Kilograms |
-| Time | Seconds |
-| Linear speed | Millimeters per second |
-| Angular speed | Radians per second |
-| Linear acceleration | Millimeters per second squared |
-| Angular acceleration | Radians per second squared |
+| Quantity | Grasshopper and .NET | Library XML |
+| --- | --- | --- |
+| Length and linear axis position | mm | mm |
+| Rotation and rotary joint position | radians | degrees |
+| Linear speed | mm/s | mm/s |
+| Angular speed | rad/s | degrees/s |
+| Mass | kg | kg |
 
-Robot library XML has a few legacy conventions of its own: revolute joint ranges, revolute joint speeds, and DH angle fields are written in degrees. See [Robot libraries](Robot-libraries).
+Times are in seconds. Linear and angular accelerations use mm/s² and rad/s². Library base and TCP orientations use quaternions. A [custom external mechanism](Robot-libraries#robot-system) can use its own units.
+
+**Controller data has its own conventions.** Use [Degrees To Radians](Components#degrees-to-radians) for joint readings and [Get Plane](Components#get-plane) for a Cartesian pose. For example, the XYZ values of a UR or Franka pose are in meters. The resulting Grasshopper plane is in millimeters.
 
 ## Coordinate systems
 
-Robots uses a right-handed coordinate system.
+![Robot base, flange, tool and work frame in a cell](https://raw.githubusercontent.com/visose/Robots/master/docs/Images/coordinate-system.png)
 
-- **World coordinate system**: the Rhino document coordinate system. The `Base` input on `Load Robot System` places the robot system in this space.
-- **Robot coordinate system**: the robot base coordinate system. By default, robots are placed on World XY. The X axis points away from the front of the robot and the Z axis points up.
-- **Tool coordinate system**: the TCP coordinate system relative to the flange. The Z axis points away from the flange and the X axis points downward.
-- **Frame coordinate system**: the target work coordinate system. Target planes are interpreted relative to their frame. See [Frame Parameter](Parameters#frame-parameter).
+| Coordinate system | What it locates |
+| --- | --- |
+| World | The common space of the Rhino model or standalone scene. |
+| Robot base | The robot relative to the system. **Base** on **Load Robot System** places the entire library setup in world space. |
+| Flange and tool | The flange is the attachment point on the arm. The tool center point (TCP) is a plane defined relative to the flange. Its orientation depends on the tool. |
+| Work frame | The coordinate system used to express a Cartesian target. It can be fixed or follow a modeled mechanism. |
 
-![Coordinate systems](https://raw.githubusercontent.com/visose/Robots/master/docs/Images/coordinate-system.png)
+For example, take a frame translated 100 mm along world X with no rotation. A target at local X = 20 mm places the TCP at world X = 120 mm. The solver accounts for the tool offset when calculating where the flange must go. Supplying the world-space target as local coordinates would apply the frame translation twice.
 
 ## Object model
 
-| Object | Role | Details |
+A **mechanical group** contains one arm and any external mechanisms assigned to it. Each group follows one ordered **toolpath**. In [coordinated programs](Workflow-guide#coordinate-two-robots), targets at the same index form one step.
+
+Two choices determine how a robot reaches a target.
+
+| Target | What you supply | How the robot approaches it |
 | --- | --- | --- |
-| Robot System | The robot cell: arm, external axes, IO, meshes, controller family, and postprocessor. | [Robot System Parameter](Parameters#robot-system-parameter) |
-| Tool | End effector data: TCP, load, centroid, preview mesh, collision mesh, controller tool references. | [Tool Parameter](Parameters#tool-parameter) |
-| Frame | Work coordinate system, including optional coupling to an external mechanism or coordinated robot. | [Frame Parameter](Parameters#frame-parameter) |
-| Speed | Speed, acceleration, external-axis, and optional time settings. | [Speed Parameter](Parameters#speed-parameter) |
-| Zone | Stop point or fly-by approximation settings. | [Zone Parameter](Parameters#zone-parameter) |
-| Command | Target or initialization action, such as messages, waits, IO, stop, or custom controller code. | [Command Parameter](Parameters#command-parameter) |
-| Target | A joint or Cartesian robot pose plus tool, frame, speed, zone, command, and external-axis values. | [Target Parameter](Parameters#target-parameter) |
-| Toolpath | Ordered targets passed as a single value. | [Toolpath Parameter](Parameters#toolpath-parameter) |
-| Program | Checked target data, warnings, errors, simulation, duration estimate, and generated code. | [Program Parameter](Parameters#program-parameter) |
+| Joint | Arm joint values | Each joint moves toward its specified value. |
+| Cartesian with **Joint** motion | TCP plane and optional configuration | Robots solves the endpoint and interpolates joints. The TCP can follow a curved path. |
+| Cartesian with **Linear** motion | TCP plane | The TCP follows a straight segment, subject to blending at the ends. |
+
+The **motion** and **speed** on a target apply to the move *into* it. The **zone** controls how closely the robot approaches the point. A **command** can act before or after the move. See [Parameters](Parameters) for defaults and conversions.
+
+A **postprocessor** converts the checked program into controller code. **Code** contains editable sections. A single file can combine several sections, and an export can include supporting files. [Program Files](Components#program-files) shows the complete export.
 
 ## Validation boundaries
 
-`Create Program` is the main validation boundary. It checks target counts, axes, frames, tools, payloads, kinematics, motion support, command support, and postprocessor support before code is saved or uploaded. The detailed checklist and warning/error behavior are documented in [Program Parameter](Parameters#program-parameter).
+| Question | Use |
+| --- | --- |
+| Can the arm reach this pose? | [Kinematics](Components#kinematics) solves one pose. |
+| Can it follow the sequence? | [Create Program](Components#create-program) checks motion samples and controller restrictions. A pair of reachable endpoints can still have an unreachable point between them. |
+| Do these parts collide? | [Check Collisions](Simulation#collision-checking) tests the selected mesh pairs at sampled poses. Run it separately. |
 
-Manufacturer support is not uniform. A program that is valid for one robot family can be rejected for another. See [Manufacturer support](Manufacturer-support).
+These checks use the model you supply. They cannot confirm the physical cell’s calibration or wiring.
 
 ## Simulation scope
 
-Robots programs contain a kinematic, non-dynamic simulation for reviewing sequence, reach, sampled motion, fly-by zones, and collision geometry. The detailed simulation scope and limitations live in [Simulation](Simulation).
+[Simulation](Simulation) estimates poses and time from the model. It cannot predict every detail of controller motion, blending, or external equipment. Replacing the generated text with **Custom Code** removes the link between that text and the simulated targets.
 
 ## Related pages
 
-- [Parameters](Parameters): exhaustive reference for the typed Robots objects.
-- [Components](Components): component workflow behavior.
-- [Workflow guide](Workflow-guide): how to organize a complete Grasshopper definition.
-- [Manufacturer support](Manufacturer-support): controller family differences for tools, frames, commands, motion types, and postprocessors.
-- [Robot libraries](Robot-libraries): XML and 3DM library conventions.
-- [Troubleshooting](Troubleshooting): common errors and warnings.
+Use the [workflow guide](Workflow-guide) to organize a definition, the [component reference](Components) to find an operation, or [troubleshooting](Troubleshooting) to diagnose a problem.

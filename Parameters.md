@@ -1,443 +1,286 @@
-Robots Grasshopper parameters are wrappers around typed Robots objects. This page is the reference for those objects: what each one means, what properties it carries, which units it uses, how Grasshopper can create or cast it, and which parts of the program pipeline consume it.
-
-For a workflow-oriented component list, see [Components](Components). For the high-level programming model, see [Core concepts](Core-concepts).
+A parameter carries a value between components. Right-click a Robots parameter and choose **Help** to jump to its entry. For wiring instructions see [Components](Components). For plain numbers, text, points, and planes see [Casting from standard Grasshopper data](#casting-from-standard-grasshopper-data).
 
 ## Shared conventions
 
-Robots uses the fixed unit system documented in [Core concepts](Core-concepts#units). Object properties below repeat units only where a field needs them.
+Robots uses [fixed units](Core-concepts#units). Supply a 90° angle as `1.5707963` radians unless the input explicitly takes controller degrees.
 
-Many objects have a `Name`. Names are used by postprocessors to emit tool, frame, speed, zone, and command declarations. Names must start with a letter and contain only letters, digits, and underscores. They can be at most 32 characters. Some manufacturers have shorter practical limits and may warn.
+Program and attribute names start with an ASCII letter and can contain up to 32 ASCII letters, digits, or underscores. Leave room for generated suffixes such as `_T_ROB1_000`. Some [controllers](Manufacturer-support) impose shorter limits. **Create Program** names unnamed attributes, for example `Speed000`. If distinct attributes share a name, it warns and adds suffixes where needed. It preserves references to controller data. Reuse the same tool, speed, or frame for a single declaration.
 
-When a target attribute is unnamed, `Create Program` assigns a generated name such as `Speed000` or `Frame000`. If several distinct attributes share the same name, `Create Program` renames them and reports a warning. Reuse the same object when targets should refer to the same controller declaration.
+**Persistent** parameters can store values in the Grasshopper document. Supply other values through wires or scripts.
 
-Some parameters are persistent and can store values inside the Grasshopper document. Runtime parameters can pass values through wires, but they are normally produced by components or scripts each solution.
-
-| Parameter | Stores | Persistent | Main producers |
+| Parameter | Value | Persistent | Typical source |
 | --- | --- | --- | --- |
-| [Target](#target-parameter) | A Cartesian or joint target | No | `Create Target`, points, planes, joint strings, scripts |
-| [Tool](#tool-parameter) | A tool/end effector | No | `Create Tool`, `Load Tool`, scripts |
-| [Frame](#frame-parameter) | A work frame | Yes | `Create Frame`, `Load Frame`, points, planes, scripts |
-| [Speed](#speed-parameter) | Robot speed settings | Yes | `Create Speed`, numeric/string casts, scripts |
-| [Zone](#zone-parameter) | Stop/fly-by settings | Yes | Numeric/string casts, scripts |
-| [Command](#command-parameter) | A robot command | No | Command components, scripts |
-| [Joints](#joints-parameter) | Joint values in radians | Yes | `Kinematics`, `Degrees To Radians`, strings, scripts |
-| [Toolpath](#toolpath-parameter) | An ordered target collection | No | Target lists, scripts, custom components |
-| [Robot System](#robot-system-parameter) | A robot cell definition | No | `Load Robot System`, scripts |
-| [Program](#program-parameter) | A checked or custom-code program | No | `Create Program`, `Program Simulation`, `Custom Code` |
-| [Post Processor](#post-processor-parameter) | A custom postprocessor | No | Scripts, custom plugins |
+| [Target](#target-parameter) | A destination and move | No | [Create Target](Components#create-target) |
+| [Tool](#tool-parameter) | End effector | No | [Create Tool](Components#create-tool) or [Load Tool](Components#load-tool) |
+| [Frame](#frame-parameter) | Work coordinate system | Yes | [Create Frame](Components#create-frame) or [Load Frame](Components#load-frame) |
+| [Speed](#speed-parameter) | Motion limits | Yes | [Create Speed](Components#create-speed) or a number |
+| [Zone](#zone-parameter) | Stop or blend tolerance | Yes | A number in mm |
+| [Command](#command-parameter) | Controller action | No | [Command components](Components#commands) |
+| [Joints](#joints-parameter) | One set of axis values | Yes | [Kinematics](Components#kinematics), [Degrees To Radians](Components#degrees-to-radians), or text |
+| [Toolpath](#toolpath-parameter) | Ordered targets | No | A target or a scripted sequence |
+| [Robot System](#robot-system-parameter) | A complete cell | No | [Load Robot System](Components#load-robot-system) |
+| [Program](#program-parameter) | Generated or edited program | No | [Create Program](Components#create-program), [Program Simulation](Components#program-simulation), or [Custom Code](Components#custom-code) |
+| [Post Processor](#post-processor-parameter) | Controller-specific code generator | No | A script or plug-in |
 
 ## Casting from standard Grasshopper data
 
-Grasshopper can convert some standard data directly into Robots parameters. These casts are convenient, but they create simple objects with built-in fallback values. Use the dedicated creation components or scripting when optional properties matter.
+A cast converts standard Grasshopper data into a Robots value. For example, wiring a plane to a **Target** parameter creates a Cartesian target with the default **Joint** motion. Use [Create Target](Components#create-target) to choose **Linear** or add a tool. For a group of numbers, enter one line of text with commas between values and a period as the decimal separator.
 
-| Parameter | Accepted simple casts | Result |
+| Parameter | Connect | Result |
 | --- | --- | --- |
-| Target | Point | Cartesian target at the point, with World XY orientation. |
-| Target | Plane | Cartesian target using that plane. |
-| Target | String with six or seven comma-separated numbers | Joint target with those joint values in radians. |
-| Frame | Point | Static frame at the point, with World XY orientation. |
-| Frame | Plane | Static frame using that plane. |
-| Speed | Number | Speed with translation speed set to that number; rotation remains `PI` rad/s (180 deg/s) and the remaining fallback values are listed in [Speed Parameter](#speed-parameter). |
-| Speed | String with one number | Same as a number cast. |
-| Speed | String with two comma-separated numbers | Translation speed and rotation speed. External-axis speeds, acceleration, and time use the fallback values listed in [Speed Parameter](#speed-parameter). |
-| Zone | Number or integer | Zone with distance set to that number. Rotation values are approximated from distance. |
-| Zone | String with one number | Same as a number cast. |
-| Zone | String with two comma-separated numbers | Zone distance and TCP rotation. External-axis rotation follows the supplied rotation. |
-| Joints | Number or integer | A one-value joint array. |
-| Joints | Comma-separated string | Joint array in radians. An empty string becomes an empty array. |
-| Toolpath | Target | A one-target toolpath value. |
-
-Target casts use the fallback target attributes described in [Target Parameter](#target-parameter).
-
-Parameter casts happen at the Grasshopper boundary. In scripts and .NET code, prefer constructing the object directly so units and optional fields are explicit.
+| Target | Point or plane | Cartesian target. A point uses World XY orientation. |
+| Target | Text with six or seven comma-separated numbers | Joint target in radians. |
+| Frame | Point or plane | Fixed frame. A point uses World XY orientation. |
+| Speed | Number or text such as `300` or `300,1.5` | Translation in mm/s and optional rotation in rad/s. |
+| Zone | Number or text such as `5` or `5,0.1` | Distance in mm and optional rotation in radians. |
+| Joints | Number or comma-separated text | One value or a set of axis values. Empty text creates an empty set. |
+| Toolpath | Target | A toolpath with one target. |
 
 ## Parameter reference
 
 <a id="target-parameter"></a>
 ### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/TargetParameter.png" width="32" height="32" alt=""> Target Parameter
 
-A `Target` describes one robot pose and the attributes attached to that pose. A toolpath is an ordered collection of targets.
-
-Typical sources are `Create Target`, points, planes, comma-separated joint strings, scripts, and custom toolpath logic. Typical destinations are `Create Program`, `Kinematics`, `Create Target` as a reference target, and `Deconstruct Target`.
+A target describes the destination and the motion into it. Use [Create Target](Components#create-target) to make or modify one. Use [Deconstruct Target](Components#deconstruct-target) to inspect the inputs.
 
 #### Target types
 
-| Type | Main property | Meaning | Typical use |
-| --- | --- | --- | --- |
-| Joint target | `Joints` | Robot joint rotations directly, in radians. | Start, home, recovery, or any pose where exact joint posture matters. |
-| Cartesian target | `Plane` | Desired TCP plane, interpreted relative to the target frame. | Process paths and geometry-driven programming. |
-
-A joint target is the most unambiguous way to define a robot pose. For a typical six-axis robot, it stores six joint rotations in radians. The `JointTarget` constructor accepts six or seven finite joint values; the selected robot system then checks whether that count matches the robot.
-
-A Cartesian target stores a TCP plane. The robot system must solve inverse kinematics to convert the plane into joint values. Cartesian targets can fail when the plane is unreachable, outside joint limits, too close to a singularity, or incompatible with a forced configuration. A common singularity is a wrist singularity, where the requested pose requires the fourth and sixth joints to become parallel.
-
-The first target of a real program should normally be a joint target, or a Cartesian target that the program check can safely convert to joint motion. This gives the robot an unambiguous starting posture.
+- A **joint target** specifies the arm joint values directly. Supply one value per arm axis, in radians. Put external axes in **External**. A joint target fixes the starting posture even when several postures could reach the same plane.
+- A **Cartesian target** specifies the desired TCP plane relative to a frame. Inverse kinematics finds the corresponding joints. A plane can be unreachable or require a posture outside the joint limits.
 
 #### Common target properties
 
-| Property | Applies to | Unit | Description |
-| --- | --- | --- | --- |
-| `Tool` | Both | Object | End effector used at the target. See [Tool Parameter](#tool-parameter) for fallback values. |
-| `Frame` | Both | Object | Work coordinate system used by the target. See [Frame Parameter](#frame-parameter) for fallback values. |
-| `Speed` | Both | Object | Speed and timing settings. See [Speed Parameter](#speed-parameter) for fallback values. |
-| `Zone` | Both | Object | Stop point or fly-by settings. See [Zone Parameter](#zone-parameter) for fallback values. |
-| `Command` | Both | Object | Optional command or grouped commands. If omitted, no command is emitted. |
-| `External` | Both | Radians or millimeters by mechanism | Numeric external-axis values used by kinematics, simulation, and checks. |
-| `ExternalCustom` | Both | Text | Optional controller-specific external-axis output strings supplied by scripts. |
-| `Joints` | Joint target | Radians | Robot joint rotations. |
-| `Plane` | Cartesian target | Millimeters and radians through plane orientation | Desired TCP plane relative to the target frame. |
-| `Configuration` | Cartesian target | Enum flags | Optional IK configuration: Shoulder, Elbow, Wrist, or Undefined. |
-| `Motion` | Cartesian target | Enum | `Joint`, `Linear`, or `Process`. If omitted, the target uses `Joint` motion. |
+Both types carry a [tool](#tool-parameter), [frame](#frame-parameter), [speed](#speed-parameter), [zone](#zone-parameter), optional [commands](#command-parameter), and [external values](#joints-parameter). Without overrides, the TCP is at the flange, the frame is World XY, translation speed is 100 mm/s, and the zone is zero. There are no commands or external values by default.
 
-When a target property has no explicit input and no reference target value to inherit, it uses the fallback values documented in the Tool, Frame, Speed, and Zone sections below. `Command` emits nothing, and `External` is an empty array.
-
-`ExternalCustom` does not replace `External`. Numeric external values are still needed for simulation, speed checks, collision checking, and kinematics. Use scripting helpers such as `ExternalAxes.Custom(...)` only when generated code needs custom external-axis text.
+In scripts, `ExternalCustom` can supply controller-specific text for external axes where supported. Kinematics still needs the numeric values.
 
 #### Cartesian configuration
 
-Many industrial robots can reach the same TCP plane in several joint configurations. When configuration is not forced, Robots selects a valid solution by closest joint-space distance from the previous target. Joints are weighted equally.
+On robots with discrete inverse solutions, **Configuration** selects a combination of shoulder, elbow, and wrist positions for a joint move. Enable **Configuration Input** to show the checklist.
 
-Forcing a configuration narrows the solver choice, but it does not always make the pose fully unambiguous. The previous target still matters because joints may reach the same configuration through different absolute rotations.
+| Selection | Value |
+| --- | --- |
+| No flags selected | 0 |
+| Shoulder | 1 |
+| Elbow | 2 |
+| Wrist | 4 |
 
-Forced configuration is meaningful for Cartesian joint motion. For non-joint motions, `Create Program` warns that the forced configuration is ignored.
+Add the flag values to combine them. For example, **Elbow** and **Wrist** give `6`.
+
+- **Unset** lets the solver use the previous joints to choose a solution when available.
+- **Zero** explicitly selects the configuration with all three flags off.
+- `Undefined` is a solver result. You cannot supply it as an input.
+
+Forced configurations are ignored on non-joint moves.
 
 #### Motion types
 
-| Motion | Behavior | Notes |
-| --- | --- | --- |
-| `Joint` | Solves the target plane once and moves in joint space. The TCP path can curve through world space. | Used when `Motion` is omitted. Useful for approach, retreat, pick-and-place, and avoiding singularities along a strict linear path. |
-| `Linear` | Moves the TCP in a straight line in world space. | Useful for milling, extrusion, welding, inspection, and other process paths. Intermediate samples are checked. |
-| `Process` | UR-only continuous-process motion posted as `movep`. | Rejected for other manufacturers. UR `Process` also rejects time-based speed. |
-
-A linear path can fail even when the end plane is reachable, because the intermediate samples may cross a singularity, joint limit, or unreachable pose.
+| Motion | Path to a Cartesian target |
+| --- | --- |
+| Joint (default) | Solves the plane and moves in joint space. The TCP can follow a curve. |
+| Linear | Interpolates the TCP position and orientation between targets. Blends can round the corners. |
+| Process | Uses UR `movep` or the Franky continuous motion implementation for Franka. Check the [postprocessor limits](Manufacturer-support#motion-support). |
 
 #### Frames and target coordinates
 
-A target plane is written as if the target frame were the origin. For example, a Cartesian target at `(0, 0, 100)` with a frame located at `(100, 100, 100)` is placed at world coordinate `(100, 100, 200)` when the frame has world orientation. See [Frame Parameter](#frame-parameter).
+Supply a Cartesian plane in [frame coordinates](Core-concepts#coordinate-systems). If you already placed the target in world space, applying the same frame again doubles the offset.
 
 #### Grasshopper creation notes
 
-`Create Target` can create Cartesian or joint targets. Right-click the component to switch target type and to add optional inputs for `Configuration`, `Motion`, `Tool`, `Speed`, `Zone`, `Command`, `Frame`, and `External`.
-
-A connected reference target can provide fallback values. If an optional input is absent, the new target keeps the corresponding value from the reference target. This is useful for modifying only the plane, joints, speed, zone, or another single property while preserving the rest.
-
-`Create Target` cannot have both `Plane` and `Joints` inputs at the same time. A string cast is only a quick way to create a joint target with the built-in fallback tool, frame, speed, zone, command, and external axes; use `Create Target` when the target needs explicit tool, speed, zone, frame, command, external axes, motion type, or configuration data.
+When editing a [reference target](Components#create-target), hide inputs for the attributes you want to inherit. To replace the pose, show **Plane Input** for a Cartesian target or **Joint Input** for a joint target. To inspect the pose after solving, use [Kinematics](Components#kinematics) or [Deconstruct Program Targets](Components#deconstruct-program-targets).
 
 <a id="tool-parameter"></a>
 ### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/ToolParameter.png" width="32" height="32" alt=""> Tool Parameter
 
-A `Tool` describes the end effector attached to the robot flange.
-
-Typical sources are `Create Tool`, `Load Tool`, and scripts. Typical destinations are `Create Target` and custom target-generation workflows.
+A tool describes the end effector relative to the robot flange. Use [Create Tool](Components#create-tool) for a tool in the definition or [Load Tool](Components#load-tool) for a shared library tool.
 
 #### Tool properties
 
-| Property | Unit | Description |
-| --- | --- | --- |
-| `Tcp` | Plane | Tool center point relative to the robot flange. |
-| `Weight` | kg | Tool or payload weight used for payload warnings. |
-| `Centroid` | Point | Tool center of mass. Defaults to the TCP origin when omitted. |
-| `Mesh` | Mesh | Display mesh used for preview. |
-| `CollisionMesh` | Mesh | Mesh used internally by collision checking. When not supplied, it uses the same mesh reference as `Mesh`; if `Mesh` is omitted, both are the empty mesh. |
-| `UseController` | Boolean | Use tool data already defined on the controller instead of declaring it where supported. |
-| `Number` | Controller index | Manufacturer-specific controller tool number. Also implies `UseController`. |
-| `Name` | Text | Declaration or library name. |
-
-`Create Tool` exposes name, TCP, optional four-plane calibration, weight, centroid, and preview mesh. Collision meshes and controller-managed tool numbers are usually supplied by tool library XML/3DM or scripting.
-
-When a target or parameter needs a fallback tool, Robots uses a TCP at the flange origin with World XY orientation, weight `0` kg, centroid at the TCP origin, an empty display mesh, the same empty mesh for collision checking, controller-managed tool disabled (`UseController = false`), no controller tool number, and the name `DefaultTool`.
+| Property | Meaning |
+| --- | --- |
+| `Tcp` | Tool center point plane relative to the flange. |
+| `Weight` | Payload in kg. The program warns if it exceeds the library rating. |
+| `Centroid` | Center of mass in flange coordinates. Defaults to the origin of the supplied TCP plane. |
+| `Mesh` | Display geometry. Without it the tool has no preview geometry. |
+| `CollisionMesh` | Geometry used in collision checks. Defaults to the display mesh. |
 
 #### TCP and calibration
 
-The TCP plane is defined relative to the robot flange. `Create Tool` can also calculate the TCP origin from four calibration planes. Those planes should represent four different flange orientations around the same physical point. The calculated TCP keeps the orientation of the input TCP plane and replaces the origin.
-
-A tool can cast to its TCP plane for preview or standard Grasshopper geometry operations.
+For four-point calibration, hold the tip at one physical point and record four distinct flange poses. Calibration computes the TCP origin. The supplied TCP plane still sets the orientation. Supply the actual centroid separately.
 
 #### Meshes
 
-`Mesh` is display geometry. `CollisionMesh` is used by collision checking. When a library does not define collision meshes, Robots uses the display mesh reference instead of duplicating mesh data.
+Use [Deconstruct Tool](Components#deconstruct-tool) to inspect both meshes. A tool with a valid TCP can still have no geometry for collision checking. See [tool mesh layers](Robot-libraries#tool-meshes).
 
 #### Controller-managed tools
 
-Controller-managed tool support is manufacturer-specific. See [Manufacturer support](Manufacturer-support#tools-and-frames) for the current tool and frame support matrix.
+`UseController` tells a supporting postprocessor to reference an existing tool. A positive `Number` implies `UseController`. Use the name or number expected by that controller and keep the modeled TCP consistent with it. Robots does not read back the calibration.
 
 <a id="frame-parameter"></a>
 ### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/FrameParameter.png" width="32" height="32" alt=""> Frame Parameter
 
-A `Frame` is the work coordinate system used by targets. It can be static, controller-managed, or coupled to a moving mechanism or coordinated robot.
-
-Typical sources are `Create Frame`, `Load Frame`, standard points or planes, and scripts. Typical destinations are `Create Target` and custom workflows that need reusable work coordinates.
+A frame defines the work coordinate system. [Create Frame](Components#create-frame) supplies a plane and optional coupling. [Load Frame](Components#load-frame) reads a library definition.
 
 #### Frame properties
 
-| Property | Unit | Description |
+| Coupled Mechanical Group | Coupled Mechanism | What the frame follows |
 | --- | --- | --- |
-| `Plane` | mm and orientation | The work coordinate system. Target planes are interpreted relative to this plane. |
-| `CoupledMechanicalGroup` | Index | Mechanical group that moves the frame, or `-1` for no coupling. |
-| `CoupledMechanism` | Index | External mechanism in the coupled group, or `-1` when coupling to a robot flange. |
-| `IsCoupled` | Boolean | True when `CoupledMechanicalGroup` is not `-1`. |
-| `UseController` | Boolean | Use frame data already defined on the controller instead of declaring it where supported. |
-| `Number` | Controller index | Manufacturer-specific controller frame number. Also implies `UseController`. |
-| `Name` | Text | Declaration or library name. |
-
-`Create Frame` exposes `Plane`, `Coupled Mechanical Group`, `Coupled Mechanism`, and optional `Name`. `UseController` and `Number` are mainly set through robot-library XML or scripting.
-
-When a target or parameter needs a fallback frame, Robots uses a World XY plane at the world origin, no coupling (`CoupledMechanicalGroup = -1`, `CoupledMechanism = -1`), controller-managed frame disabled (`UseController = false`), no controller frame number, and the name `DefaultFrame`.
+| `-1` | `-1` | Fixed in world space (default). |
+| Group index | Mechanism index | An external mechanism in that group. |
+| Another group index | `-1` | The flange of the other robot. |
 
 #### Coordinate semantics
 
-Target coordinates are written as if the frame were the origin. A Cartesian target at `(0, 0, 100)` with a frame located at `(100, 100, 100)` is placed at world coordinate `(100, 100, 200)` when the frame has world orientation.
-
-A frame can cast back to a plane for preview or regular Grasshopper geometry operations.
+The frame places Cartesian target planes in the cell. Joint targets already specify the axes directly. A point cast to a frame changes the origin and keeps World XY orientation.
 
 #### Coupled frames
 
-Use coupled frames when a work plane moves with an external mechanism, positioner, track, or another robot.
-
-Common examples:
-
-- Robot with a positioner in the same mechanical group: `Coupled Mechanical Group = 0`, `Coupled Mechanism = 0`.
-- Two coordinated robots where the second robot moves the work frame: `Coupled Mechanical Group = 1`, `Coupled Mechanism = -1`.
-
-`Create Program` validates coupling. A coupled frame is rejected if the robot system does not support frame coupling, the group does not exist, the mechanism does not exist, or the frame is coupled to the same robot that is using it.
+Both indexes start at zero. To follow the first positioner in a group with just one external mechanism, use that group’s index and mechanism `0`. This is independent of the joint number in the XML. A robot cannot follow its own flange, and groups cannot follow one another in a cycle. Coupling requires a system and postprocessor that support the intended coordination.
 
 #### Controller-managed frames
 
-Controller-managed frame support is manufacturer-specific. See [Manufacturer support](Manufacturer-support#tools-and-frames) for the current tool and frame support matrix.
+As with tools, a positive `Number` implies `UseController`. Verify the modeled plane against the work frame stored on the controller. [Manufacturer support](Manufacturer-support#tools-and-frames) describes the available references.
 
 <a id="speed-parameter"></a>
 ### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/SpeedParameter.png" width="32" height="32" alt=""> Speed Parameter
 
-A `Speed` describes motion speed, acceleration, external-axis speed, and optional time-based target duration.
-
-Typical sources are `Create Speed`, persistent parameters, numeric casts, comma-separated strings, and scripts. Typical destinations are `Create Target` and custom target-generation workflows.
+A speed of 300 mm/s limits TCP translation into the target. Rotation, arm joints, or external axes can still limit the move. Use [Create Speed](Components#create-speed) to set these limits once and share the result among targets.
 
 #### Speed properties
 
-| Property | Unit | Default | Used by |
+| Create Speed input | API property | Default | Controls |
 | --- | --- | --- | --- |
-| `TranslationSpeed` | mm/s | `100` | TCP translation speed for linear/cartesian timing, checks, and code. |
-| `RotationSpeed` | rad/s | `PI` (180 deg/s) | TCP rotation and swivel speed. |
-| `TranslationExternal` | mm/s | `5000` | Linear external-axis speed. |
-| `RotationExternal` | rad/s | `6 * PI` (1080 deg/s) | Rotational external-axis speed and joint-space external limits. |
-| `TranslationAccel` | mm/s^2 | `2500` | Posted by UR and Doosan where applicable; used for acceleration warnings. |
-| `AxisAccel` | rad/s^2 | `4 * PI` (720 deg/s^2) | Posted by UR, Doosan, and Franka Emika where applicable; used for acceleration warnings. |
-| `Time` | s | `0` | Optional target duration used by UR and Doosan where supported. |
-| `Name` | Text | none | Declaration name in generated code. |
-
-These defaults are the starting values for `Create Speed`, speed casts, and target fallback speed. A number cast replaces only `TranslationSpeed`; a two-number string replaces `TranslationSpeed` and `RotationSpeed`.
-
-Robots moves at whichever limit is most restrictive for the current segment. Translation, rotation, joint, and external-axis limits can all become the limiting factor.
+| Translation | `TranslationSpeed` | 100 mm/s | TCP translation |
+| Rotation | `RotationSpeed` | π rad/s | TCP rotation |
+| External Translation | `TranslationExternal` | 5000 mm/s | Linear external axes |
+| External Rotation | `RotationExternal` | 6π rad/s | Rotary external axes |
+| Accel Translation | `TranslationAccel` | 2500 mm/s² | Linear acceleration |
+| Accel Axis | `AxisAccel` | 4π rad/s² | Axis acceleration |
+| API only | `Time` | 0 s | Requested duration where supported |
 
 #### Acceleration and time
 
-Acceleration is not dynamically integrated by simulation. The simulation remains kinematic and velocity-based. Acceleration values are used by postprocessors that support them and to warn when a velocity-only duration estimate is likely optimistic.
+Speeds and accelerations must be finite and positive. A positive `Time` requests a duration in the API. It can affect simulated time even when the controller code has no equivalent setting. UR and Doosan can post timed moves. UR Process and Franky reject time-based speeds.
 
-`Speed.Time` is a scripting/API property. When greater than zero, supported postprocessors can ask the controller to reach the target in that time, and Robots uses that time for the segment duration. UR and Doosan use time-based speed where supported. UR `Process` motion rejects `Speed.Time`.
+[Simulation](Simulation#simulation-model) estimates duration without modeling full acceleration and braking. A controller can take longer, especially over short moves.
 
-#### Reuse and generated code
+#### Reuse and casts
 
-Use one shared speed object when many targets should refer to the same controller speed. If you wire the same raw number or string directly into many target speed inputs, Grasshopper can create multiple distinct speed objects with the same value, which can produce unnecessary duplicate declarations.
-
-#### Casts and limitations
-
-A number or a string containing one number supplies only `TranslationSpeed`; omitted fields keep the defaults listed in the table above. A string with two comma-separated numbers also supplies `RotationSpeed`; external-axis speed, acceleration, and time still use the defaults. Use `Create Speed` or scripting when those fields, names, or time-based speed matter.
+To set just the translation, connect a single number. For translation and rotation, use text such as `300,1.5`.
 
 <a id="zone-parameter"></a>
 ### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/ZoneParameter.png" width="32" height="32" alt=""> Zone Parameter
 
-A `Zone` describes whether the robot must stop exactly at a target or may blend through it as a fly-by point.
-
-Typical sources are persistent parameters, number casts, comma-separated strings, scripts, and custom components. Typical destinations are `Create Target` and custom target-generation workflows.
+A zone controls how closely the path approaches a target. Connect a number in mm to **Zone** on **Create Target**. Use `0` for a stop or, for example, `5` to allow a 5 mm blend.
 
 #### Zone properties
 
-| Property | Unit | Default | Description |
-| --- | --- | --- | --- |
-| `Distance` | mm | Required constructor value; the built-in fallback zone uses `0`. | TCP zone radius. Values greater than tolerance make the target a fly-by point. |
-| `Rotation` | rad | If omitted, `(Distance / 10)` degrees converted to radians. | TCP orientation approximation zone. |
-| `RotationExternal` | rad | If omitted, follows `Rotation`; if `Rotation` is omitted, follows the distance-derived value. | Rotational external-axis approximation zone. |
-| `IsFlyBy` | Boolean | `Distance > 0.001` | True when Robots treats the target as a fly-by point. |
-| `Name` | Text | none | Declaration name in generated code. |
-
-When a target or parameter needs a fallback zone, Robots uses `Distance = 0` mm, `Rotation = 0` rad, `RotationExternal = 0` rad, and therefore `IsFlyBy = false`.
+- `Distance` sets the TCP distance in mm. The default is zero.
+- `Rotation` sets the orientation tolerance in radians. If omitted, Robots converts `Distance / 10` degrees to radians.
+- `RotationExternal` sets the external rotation tolerance in radians and defaults to `Rotation`.
 
 #### Stop points and fly-by points
 
-A zero zone is a stop point. The robot stops at the target before continuing, and commands run at the target.
+A distance above `0.001` mm sets `IsFlyBy`. This allows the path to round a corner without reaching the exact target. Use zero when the robot must reach a position. Actual blending depends on the controller and adjacent moves.
 
-A nonzero zone allows fly-by motion. The robot can begin moving toward the next target before exactly reaching the current target. This creates more continuous motion but gives up exact target precision.
+#### Commands at fly-by points
 
-See [Simulation](Simulation#fly-by-zones) for how fly-by zones are sampled and what controller behavior is outside the simulation model.
-
-#### Commands force stop points
-
-If a target has commands and a fly-by zone, `Create Program` changes that target to a stop point and emits a warning. This avoids hiding command timing inside a blended move.
+Attaching a command can produce a warning and **does not change the zone to zero**. The command may execute before or after the nominal point. A timed wait can interrupt the simulated blend. See [fly-by zones](Simulation#fly-by-zones) for the difference between simulation and controller behavior.
 
 #### Reuse and casts
 
-Use one shared zone object when many targets should refer to the same controller zone. Repeated raw number or string casts can create duplicate zone declarations.
-
-A number or one-number string sets `Distance`. A two-number string sets `Distance` and `Rotation`; `RotationExternal` follows the supplied rotation.
+Use text such as `5,0.1` to specify 5 mm and 0.1 rad together. Set external rotation separately through the API.
 
 <a id="command-parameter"></a>
 ### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/CommandParameter.png" width="32" height="32" alt=""> Command Parameter
 
-A `Command` is code that runs at a target or during program initialization.
-
-Typical sources are `Message`, `Wait`, `Set DO`, `Set AO`, `Pulse DO`, `Wait DI`, `Stop Program`, `Group Command`, `Custom Command`, and scripts. Typical destinations are `Create Target` and `Create Program` initialization commands.
+Commands add controller actions to a program. See [command components](Components#commands) and [manufacturer support](Manufacturer-support#commands-and-io).
 
 #### Common command behavior
 
-| Property or concept | Description |
-| --- | --- |
-| `Name` | Used for declarations where a postprocessor needs a named value. Unnamed commands are named by `Create Program`. |
-| `RunBefore` | Scripting/API option that asks supported postprocessors to place a target command before the target motion. Current Grasshopper command components do not expose this input. |
-| Declaration | Optional code emitted once per program for commands that need variables, helper functions, or setup. |
-| Target code | Code emitted at each target where the command is attached. |
-| Init command | Command passed to `Create Program` initialization commands instead of a target. |
-| Group command | A command container that flattens several commands into one input. |
-
-Command support is manufacturer-specific. If a command or its declarations cannot be represented for the selected manufacturer, `Create Program` reports an error instead of silently dropping it.
-
-Commands attached to a fly-by target force that target to become a stop point during program preflight. `Create Program` reports a warning when it does this.
+- **Init Commands** run before motion. A target command normally follows the motion to that target.
+- In scripts, `RunBefore` requests a command before the move. Set it on the individual commands inside a group.
+- **Custom Command** can provide both setup text and code inserted at each use. Choose the intended manufacturer or `All`.
 
 #### Built-in commands
 
-| Command | Main inputs | Notes |
-| --- | --- | --- |
-| Custom Command | Name, manufacturer, target code, declaration/setup code | Use for manufacturer-specific code. Manufacturer can be a specific brand or `All`. Requires code, declaration, or both. |
-| Group Command | Command list | Combines several commands into one command value. |
-| Message | Text | Emits a pendant/controller message where supported. |
-| Pulse DO | Digital output, pulse time in seconds | Defaults to `0.2` seconds. Validates IO bounds. |
-| Set AO | Analog output, value | Validates IO bounds. Robots only checks that value is finite; controller range is manufacturer-specific. |
-| Set DO | Digital output, boolean value | Validates IO bounds. |
-| Stop Program | none | Pauses or aborts according to manufacturer behavior. Not implemented for every manufacturer. |
-| Wait | Time in seconds | Adds wait time to duration estimates. |
-| Wait DI | Digital input, desired boolean value | Validates IO bounds. |
+**Set DO**, **Pulse DO**, **Set AO**, and **Wait DI** use the robot system's I/O mapping. **Wait DI** waits for true in Grasshopper. The API also accepts false. **Wait** adds a fixed delay in seconds. **Message** and **Stop Program** depend on controller support. **Group Command** combines actions into one input.
 
-Named IO comes from the robot library. Libraries can use Robots zero-based indexing or supported controller numbering. Controller numbering is currently supported only where Robots knows the manufacturer convention.
+A valid channel index does not establish the physical wiring or analog range. Check both against the cell configuration.
 
 <a id="joints-parameter"></a>
 ### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/JointsParameter.png" width="32" height="32" alt=""> Joints Parameter
 
-A `Joints` parameter stores an array of finite numbers, normally joint rotations in radians.
-
-Typical sources are `Kinematics`, `Degrees To Radians`, `Program Simulation`, `Deconstruct Program Targets`, comma-separated strings, and scripts. Typical destinations are `Create Target`, `Kinematics`, and external-axis inputs.
+One **Joints** item holds a set of axis readings. For six joints, put `0,1.5707963,0,0,0,0` on a **single line** in a panel. Six separate numeric items create six one-value sets.
 
 #### Uses
 
-| Use | Expected values |
+| Input | Expected values |
 | --- | --- |
-| Joint target input | Six or seven robot joint values in radians, then checked against the selected robot system. |
-| Previous joints for `Kinematics` | One set of previous joint values used to choose among ambiguous IK solutions. |
-| External axes input | One value per external axis. Units depend on the mechanism: radians for rotational axes and millimeters for linear axes. |
-| Redundant joint value | Some redundant robot workflows can accept one external value for the redundant joint. |
-
-Robots uses radians internally even when controller languages display or accept degrees. Use `Degrees To Radians` when bringing manufacturer-style joint values into Robots, because axis signs and external-axis conventions can be robot-specific.
-
-A comma-separated string such as `0,1.57,0,0,0,0` creates a six-value joint array. An empty string creates an empty array.
+| **Joints** on **Create Target** | One radian value per arm joint. Use [Degrees To Radians](Components#degrees-to-radians) for controller readings. |
+| **Previous Joints** on **Kinematics** | A set per group or one combined set in group order, including external joints. |
+| **External** | One value per external axis. Use radians for rotary axes and mm for linear axes. |
+| **External** on a supported redundant arm | An optional single value to constrain the redundant joint. Combining redundancy and external mechanisms is unsupported. |
 
 <a id="toolpath-parameter"></a>
 ### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/ToolpathParameter.png" width="32" height="32" alt=""> Toolpath Parameter
 
-A `Toolpath` is an ordered collection of targets passed as one object.
-
-Typical sources are target lists, scripts, custom components, or Robots internals. Typical destinations are `Create Program` and `Deconstruct Toolpath`.
-
-A single target also implements the toolpath interface, so it can be accepted where a one-target toolpath is useful. Grasshopper can cast a `Target` into a `Toolpath` parameter.
-
-`Create Program` accepts either target lists or toolpath lists. For multi-robot systems it creates one target/toolpath input per mechanical group. Every group must have the same number of targets.
+A toolpath is an ordered collection of targets. A single target also works as a one-item toolpath. **Create Program** joins toolpaths within a group’s input list. [Corresponding groups](Workflow-guide#coordinate-two-robots) must have matching target counts after that step. Use [Deconstruct Toolpath](Components#deconstruct-toolpath) to inspect the order.
 
 <a id="robot-system-parameter"></a>
 ### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/RobotSystemParameter.png" width="32" height="32" alt=""> Robot System Parameter
 
-A `Robot System` represents the robot cell used for kinematics, checking, simulation, collision detection, code generation, and remote upload.
-
-Typical sources are `Load Robot System` and scripts. Typical destinations are `Create Program`, `Kinematics`, `Get Plane`, `From Plane`, `Degrees To Radians`, and advanced custom workflows.
+Choose a complete system in [Load Robot System](Components#load-robot-system). The [model index](Robot-models) lists system names for each arm and external mechanism.
 
 #### Robot system data
 
-| Property or concept | Description |
-| --- | --- |
-| `Name` | Library or system name. |
-| `Controller` | Optional controller family or variant from the library. |
-| `Manufacturer` | ABB, KUKA, UR, Staubli, Franka Emika, Doosan, Fanuc, Igus, or Jaka. |
-| `BasePlane` | Placement of the robot system in the Rhino model. |
-| `IO` | Digital and analog input/output names and numbering convention. |
-| `DisplayMesh` | Combined display geometry for the system. |
-| `DefaultPose` | Default joint planes, display meshes, and collision meshes. |
-| `Remote` | Optional remote upload/play/pause implementation for supported manufacturers. |
-| Default postprocessor | Code generator used unless a [Post Processor](#post-processor-parameter) override is supplied. |
-
-Robot systems can be simple one-robot systems or industrial systems with multiple mechanical groups. Industrial systems may include external axes such as positioners or tracks.
-
-The robot library describes controller and mechanism facts. The `Base` input on `Load Robot System` places that robot system in the current Rhino model. Do not bake project-specific shop placement into a reusable library file.
+It includes the manufacturer and controller, the base plane, mechanical groups and their joint limits, the I/O map, geometry, and a postprocessor. Some systems also have a [remote connection](Uploading-programs).
 
 #### Kinematics and orientation conversion
 
-`Kinematics` solves one target per robot group. For Cartesian targets, previous joint values help choose among multiple valid inverse-kinematic solutions.
-
-`Get Plane` and `From Plane` use the robot system to choose the manufacturer-specific orientation representation: ABB quaternions, KUKA/Fanuc/Igus style Euler conventions, UR axis angles, Franka quaternions, and other system-specific conversions. Without a robot system, the generic conversion assumes quaternions.
+The system selects the kinematic solver and the controller's angle and orientation conventions. Connect it to **Get Plane**, **From Plane**, and **Degrees To Radians** when working with controller values.
 
 #### Preview
 
-The Robot System parameter previews robot system geometry. Disable preview or use it sparingly in large definitions if repeated mesh display becomes heavy.
+The system preview shows the library pose. Use **Kinematics** with **Display Geometry** on to see a specific target, or **Program Simulation** for the path.
 
 <a id="program-parameter"></a>
 ### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/ProgramParameter.png" width="32" height="32" alt=""> Program Parameter
 
-A `Program` is the checked result of combining a robot system with one or more toolpaths.
-
-Typical sources are `Create Program`, `Program Simulation`, and `Custom Code`. Typical destinations are `Program Simulation`, `Check Collisions`, `Save Program`, `Remote Connection`, `Deconstruct Program Targets`, and visualization components.
+A program combines a robot system with the target lists, checks the motion, and generates controller code when the checks pass.
 
 #### Program inputs
 
-| Input | Meaning |
-| --- | --- |
-| `Name` | Program name. Names must be valid Robots identifiers and may be further constrained by manufacturers. |
-| `Robot System` | The cell, kinematics, postprocessor, and manufacturer context. |
-| `Targets` | One target/toolpath list per mechanical group. Multi-group systems require matching target counts. |
-| `Init Commands` | Optional commands emitted before motion starts. |
-| `Multi-File Indices` | Optional target indices where generated code should split into additional files. Index `0` is always inserted. |
-| `Step Size` | Linear sampling distance in millimeters for checks and simulation. Smaller values are more accurate and slower. |
+Connect a robot system and one ordered target or toolpath list per group. All groups need the same number of targets after combining toolpaths.
+
+- **Name** defaults to `DefaultProgram`. Choose a distinct name before saving to avoid overwriting an earlier export.
+- **Init Commands** run before the first move.
+- **Multi-File Indices** mark the first target of each file for postprocessors that support splitting. Index `0` is included automatically. For example, `10` starts the next part at the eleventh target. Indices are sorted and deduplicated. Out-of-range values produce warnings.
+- **Step Size** controls Cartesian sampling in mm. The default is `1`.
 
 #### Program outputs and properties
 
-| Output or property | Description |
+| Output | What to check |
 | --- | --- |
-| `Program` | The program object passed to downstream components. |
-| `Code` | Generated controller code tree, present only if there are no errors. |
-| `Duration` | Approximate duration in seconds. |
-| `Warnings` | Non-blocking issues that should be reviewed. |
-| `Errors` | Blocking issues; code is not generated. |
-| `Targets` | Fixed and checked system targets used internally for simulation and diagnostics. |
-| `Attributes` | Named tools, frames, speeds, zones, and commands collected for code generation. |
-| `HasSimulation` | True for checked programs with simulation data; false for custom-code programs. |
+| **Program** | Pass it to simulation, collision checking, saving, or transfer. Its presence alone does not mean the checks passed. |
+| **Code** | One branch per editable section, grouped by mechanical group. [Program Files](Components#program-files) shows the final files, including auxiliary files. |
+| **Duration** | Estimated seconds, including timed waits at targets. |
+| **Warnings** | Conditions to review even if code is available. |
+| **Errors** | Problems that prevent code generation. Resolve the first error and check again. |
 
 #### What `Create Program` checks
 
-`Create Program` validates toolpath count, target count, external-axis counts, frame coupling, tools, payload, kinematics, motion support, command support, postprocessor support, program names, and multi-file split indices. It also names unnamed attributes, warns about duplicate names, warns when targets still use the fallback tool (flange-origin TCP, 0 kg) or fallback speed (100 mm/s translation), and changes command-bearing fly-by targets into stop points.
-
-Errors stop code generation. Warnings do not stop code generation, but should be reviewed before running code on a controller.
+Checks include names, axis counts, kinematics, frame coupling, and postprocessor restrictions. The program may resolve the first Cartesian pose into a joint target or require explicit starting joints. The default tool, default speed, excess payload, and commands at fly-by points can produce warnings. [Collision checking](Simulation#collision-checking) is a separate step.
 
 #### Simulation and custom code
 
-A normal program contains simulation data. `Program Simulation`, `Check Collisions`, `Deconstruct Program Targets`, and visualization components depend on that data.
-
-`Custom Code` replaces generated code while preserving a program object for saving and transfer. A custom-code program cannot be simulated or collision-checked because Robots no longer has target-level motion data.
+Use a checked program with simulation data for playback, collision checks, and calculated targets. [Custom Code](Components#custom-code) replaces the text for saving or transfer. The resulting program has no simulation data.
 
 <a id="post-processor-parameter"></a>
 ### <img align="absmiddle" src="https://raw.githubusercontent.com/visose/Robots/master/src/Robots.Grasshopper/Resources/Icons/PostProcessorParameter.png" width="32" height="32" alt=""> Post Processor Parameter
 
-A `Post Processor` is an optional code generator override for a robot system.
-
-Typical sources are scripts and custom plugins. Typical destination is `Load Robot System`.
-
-Use this when you want Robots to keep using the library, kinematics, checking, simulation, and object model, but emit controller code through a custom implementation. Custom postprocessors should fail clearly when a controller feature is not supported.
-
-The postprocessor interface returns generated code as a three-level text list. It is advanced API surface; most users should rely on the default postprocessor for the selected robot system.
+Connect a custom `IPostProcessor` to **Load Robot System** to change controller-specific checks, generated code, and file saving. The robot model and kinematic solver still come from the system. See [Scripting](Scripting#custom-postprocessors) for the interface and code structure.
 
 ## Generated library value lists
 
-`Load Robot System`, `Load Tool`, and `Load Frame` can create a hidden Robots library value list next to the component. This is not a normal typed parameter. It is a convenience list of installed library names, and it refreshes from the online/local library state.
+**Load Robot System**, **Load Tool**, and **Load Frame** can add a list of installed names beside the component. The list supplies a name. Connect the loader’s output when you need the system, tool, or frame itself. Right-click the list and choose **Refresh** after a library change. See [Robot libraries](Robot-libraries) if a name is missing.
